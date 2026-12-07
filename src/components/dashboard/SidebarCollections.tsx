@@ -7,19 +7,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { collections, items } from "@/lib/mock-data";
-
-// Mock collections have no timestamp, so recency comes from their newest item.
-function lastItemDate(collectionId: string) {
-  return items
-    .filter((item) => item.collectionIds.includes(collectionId))
-    .reduce((latest, item) => (item.createdAt > latest ? item.createdAt : latest), "");
-}
+import { recentCollections } from "@/lib/collections";
+import { collections } from "@/lib/mock-data";
 
 const favorites = collections.filter((collection) => collection.isFavorite);
-const recent = collections
-  .filter((collection) => !collection.isFavorite)
-  .sort((a, b) => lastItemDate(b.id).localeCompare(lastItemDate(a.id)));
+const recent = recentCollections.filter((collection) => !collection.isFavorite);
 
 interface CollectionListProps {
   label: string;

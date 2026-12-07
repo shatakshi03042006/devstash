@@ -1,0 +1,56 @@
+import { Pin, Star } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { getTypeStyle } from "@/lib/item-types";
+import type { items } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
+
+const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+interface ItemRowProps {
+  item: (typeof items)[number];
+}
+
+export function ItemRow({ item }: ItemRowProps) {
+  const { icon: Icon, text, border } = getTypeStyle(item.typeId);
+
+  return (
+    <Card className={cn("border-l-2", border)}>
+      <CardContent className="flex items-start gap-4">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <Icon className={cn("size-4", text)} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <h3 className="truncate font-medium">{item.title}</h3>
+            {item.isPinned && (
+              <Pin aria-label="Pinned" className="size-3.5 shrink-0 text-muted-foreground" />
+            )}
+            {item.isFavorite && (
+              <Star
+                aria-label="Favorite"
+                className="size-3.5 shrink-0 fill-yellow-500 text-yellow-500"
+              />
+            )}
+          </div>
+          <p className="text-muted-foreground">{item.description}</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {item.tags.map((tag) => (
+              <Badge key={tag} variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        </div>
+        <time dateTime={item.createdAt} className="shrink-0 text-xs text-muted-foreground">
+          {DATE_FORMAT.format(new Date(item.createdAt))}
+        </time>
+      </CardContent>
+    </Card>
+  );
+}

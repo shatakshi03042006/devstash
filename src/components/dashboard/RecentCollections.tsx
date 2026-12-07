@@ -1,0 +1,22 @@
+import Link from "next/link";
+
+import { CollectionCard } from "@/components/dashboard/CollectionCard";
+import { recentCollections } from "@/lib/collections";
+
+export function RecentCollections() {
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Collections</h2>
+        <Link href="/collections" className="text-sm text-muted-foreground hover:text-foreground">
+          View all
+        </Link>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {recentCollections.slice(0, 6).map((collection) => (
+          <CollectionCard key={collection.id} collection={collection} />
+        ))}
+      </div>
+    </section>
+  );
+}
