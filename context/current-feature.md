@@ -16,4 +16,7 @@
 
 ## History 
 
-<!-- Keep this updated-->
+<!-- Keep this updated, Earliest to latest-->
+
+- Initial Next.js and Tailwind CSS setup
+
