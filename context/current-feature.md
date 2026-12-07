@@ -1,14 +1,14 @@
 # Current Feature
 
-<!-- Feature name and short description -->
+Dashboard mock data
 
 ## Status 
 
-<!-- Not started | In Progress | completed -->
+completed
 
 ## Goals 
 
-<!-- Goals and requirements -->
+- Single source of truth for dashboard UI data in src/lib/mock-data.ts until the database exists
 
 ## Notes 
 
@@ -19,4 +19,4 @@
 <!-- Keep this updated, Earliest to latest-->
 
 - Initial Next.js and Tailwind CSS setup
-
+- Dashboard mock data (src/lib/mock-data.ts)
