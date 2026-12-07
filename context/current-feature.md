@@ -6,6 +6,8 @@
 
 <!-- Not started | In Progress | completed -->
 
+Completed
+
 ## Goals 
 
 <!-- Goals and requirements -->
@@ -21,3 +23,4 @@
 - Initial Next.js and Tailwind CSS setup
 - Dashboard mock data (src/lib/mock-data.ts)
 - Dashboard UI Phase 1: shadcn/ui setup, /dashboard layout, dark mode, top bar
+- Dashboard UI Phase 2: collapsible sidebar with item type links, favorite and recent collections, user area, drawer below 1024px
