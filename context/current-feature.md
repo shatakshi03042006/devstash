@@ -1,14 +1,14 @@
 # Current Feature
 
-Dashboard mock data
+<!-- Feature name and short description -->
 
 ## Status 
 
-completed
+<!-- Not started | In Progress | completed -->
 
 ## Goals 
 
-- Single source of truth for dashboard UI data in src/lib/mock-data.ts until the database exists
+<!-- Goals and requirements -->
 
 ## Notes 
 
@@ -20,3 +20,4 @@ completed
 
 - Initial Next.js and Tailwind CSS setup
 - Dashboard mock data (src/lib/mock-data.ts)
+- Dashboard UI Phase 1: shadcn/ui setup, /dashboard layout, dark mode, top bar
