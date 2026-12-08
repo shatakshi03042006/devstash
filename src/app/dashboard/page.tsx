@@ -1,16 +1,10 @@
-import { Clock, Pin } from "lucide-react";
 import { Suspense } from "react";
 
-import { ItemSection } from "@/components/dashboard/ItemSection";
+import { PinnedItems } from "@/components/dashboard/PinnedItems";
 import { RecentCollections } from "@/components/dashboard/RecentCollections";
+import { RecentItems } from "@/components/dashboard/RecentItems";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { items } from "@/lib/mock-data";
-
-const pinnedItems = items.filter((item) => item.isPinned);
-const recentItems = [...items]
-  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  .slice(0, 10);
 
 export default function DashboardPage() {
   return (
@@ -25,8 +19,12 @@ export default function DashboardPage() {
       <Suspense fallback={<Skeleton className="h-80" />}>
         <RecentCollections />
       </Suspense>
-      <ItemSection title="Pinned" icon={Pin} list={pinnedItems} />
-      <ItemSection title="Recent Items" icon={Clock} list={recentItems} />
+      <Suspense fallback={null}>
+        <PinnedItems />
+      </Suspense>
+      <Suspense fallback={<Skeleton className="h-80" />}>
+        <RecentItems />
+      </Suspense>
     </div>
   );
 }

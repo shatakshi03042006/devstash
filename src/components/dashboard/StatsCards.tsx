@@ -2,18 +2,14 @@ import { FolderHeart, FolderOpen, Layers, Star } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { getCollectionStats } from "@/lib/db/collections";
-import { items, itemTypes } from "@/lib/mock-data";
-
-// Per-type counts are the library totals; `items` is only a sample of them.
-const ITEM_COUNT = itemTypes.reduce((sum, type) => sum + type.itemCount, 0);
-const FAVORITE_ITEM_COUNT = items.filter((item) => item.isFavorite).length;
+import { getItemStats } from "@/lib/db/items";
 
 export async function StatsCards() {
-  const collections = await getCollectionStats();
+  const [items, collections] = await Promise.all([getItemStats(), getCollectionStats()]);
   const stats = [
-    { label: "Items", icon: Layers, value: ITEM_COUNT },
+    { label: "Items", icon: Layers, value: items.total },
     { label: "Collections", icon: FolderOpen, value: collections.total },
-    { label: "Favorite items", icon: Star, value: FAVORITE_ITEM_COUNT },
+    { label: "Favorite items", icon: Star, value: items.favorites },
     { label: "Favorite collections", icon: FolderHeart, value: collections.favorites },
   ];
 

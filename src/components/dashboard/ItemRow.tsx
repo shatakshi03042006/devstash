@@ -2,8 +2,8 @@ import { Pin, Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { getTypeStyle } from "@/lib/item-types";
-import type { items } from "@/lib/mock-data";
+import type { DashboardItem } from "@/lib/db/items";
+import { getTypeStyleByKey } from "@/lib/item-types";
 import { cn } from "@/lib/utils";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
@@ -13,11 +13,11 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 interface ItemRowProps {
-  item: (typeof items)[number];
+  item: DashboardItem;
 }
 
 export function ItemRow({ item }: ItemRowProps) {
-  const { icon: Icon, text, border } = getTypeStyle(item.typeId);
+  const { icon: Icon, text, border } = getTypeStyleByKey(item.typeKey);
 
   return (
     <Card className={cn("border-l-2", border)}>
@@ -47,8 +47,8 @@ export function ItemRow({ item }: ItemRowProps) {
             ))}
           </div>
         </div>
-        <time dateTime={item.createdAt} className="shrink-0 text-xs text-muted-foreground">
-          {DATE_FORMAT.format(new Date(item.createdAt))}
+        <time dateTime={item.createdAt.toISOString()} className="shrink-0 text-xs text-muted-foreground">
+          {DATE_FORMAT.format(item.createdAt)}
         </time>
       </CardContent>
     </Card>

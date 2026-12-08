@@ -1,12 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 
 import { ItemRow } from "@/components/dashboard/ItemRow";
-import type { items } from "@/lib/mock-data";
+import type { DashboardItem } from "@/lib/db/items";
 
 interface ItemSectionProps {
   title: string;
   icon: LucideIcon;
-  list: typeof items;
+  list: DashboardItem[];
 }
 
 export function ItemSection({ title, icon: Icon, list }: ItemSectionProps) {

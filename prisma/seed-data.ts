@@ -17,6 +17,8 @@ interface SeedItem {
   content?: string;
   url?: string;
   language?: string;
+  isPinned?: boolean;
+  tags?: string[];
 }
 
 interface SeedCollection {
@@ -30,6 +32,8 @@ const reactPatterns: SeedItem[] = [
   {
     type: "snippet",
     title: "useDebounce Hook",
+    isPinned: true,
+    tags: ["react", "hooks"],
     description: "Delay updating a value until it stops changing",
     language: "typescript",
     content: `import { useEffect, useState } from "react";
@@ -48,6 +52,7 @@ export function useDebounce<T>(value: T, delay = 300): T {
   {
     type: "snippet",
     title: "Typed Context Provider",
+    tags: ["react", "typescript"],
     description: "Context with a hook that fails loudly outside its provider",
     language: "typescript",
     content: `import { createContext, useContext, useState, type ReactNode } from "react";
@@ -90,6 +95,8 @@ const aiWorkflows: SeedItem[] = [
   {
     type: "prompt",
     title: "Code Review",
+    isPinned: true,
+    tags: ["ai", "review"],
     description: "Focused review ordered by severity",
     content:
       "Review the following code for bugs, security issues, performance problems and readability. List findings by severity, and for each one give the line, why it matters and a suggested fix.",
@@ -114,6 +121,7 @@ const devOps: SeedItem[] = [
   {
     type: "snippet",
     title: "Next.js Dockerfile",
+    tags: ["docker", "deployment"],
     description: "Multi-stage build for a Next.js app",
     language: "dockerfile",
     content: `FROM node:24-alpine AS build
@@ -154,6 +162,8 @@ const terminalCommands: SeedItem[] = [
   {
     type: "command",
     title: "Undo Last Commit",
+    isPinned: true,
+    tags: ["git"],
     description: "Remove the last commit but keep its changes staged",
     language: "bash",
     content: "git reset --soft HEAD~1",
@@ -185,6 +195,7 @@ const designResources: SeedItem[] = [
   {
     type: "link",
     title: "Tailwind CSS Docs",
+    tags: ["css", "docs"],
     description: "Utility class reference",
     url: "https://tailwindcss.com/docs",
   },

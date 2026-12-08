@@ -1,9 +1,7 @@
 import { connection } from "next/server";
 
+import { DEMO_USER_EMAIL } from "@/lib/db/demo-user";
 import { prisma } from "@/lib/prisma";
-
-// Stands in for the signed-in user until authentication exists.
-const DEMO_USER_EMAIL = "demo@devstash.io";
 
 export interface DashboardCollection {
   id: string;

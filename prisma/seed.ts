@@ -48,7 +48,7 @@ async function seedCollections(tx: Tx, userId: string, typeIds: Map<string, stri
       create: { userId, name, ...data },
     });
 
-    for (const { type, ...item } of items) {
+    for (const { type, tags = [], ...item } of items) {
       await tx.item.create({
         data: {
           ...item,
@@ -56,6 +56,16 @@ async function seedCollections(tx: Tx, userId: string, typeIds: Map<string, stri
           userId,
           itemTypeId: typeIds.get(type)!,
           collections: { create: { collectionId: collection.id } },
+          tags: {
+            create: tags.map((tag) => ({
+              tag: {
+                connectOrCreate: {
+                  where: { userId_name: { userId, name: tag } },
+                  create: { userId, name: tag },
+                },
+              },
+            })),
+          },
         },
       });
     }
