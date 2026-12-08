@@ -25,3 +25,4 @@ Completed
 - Dashboard UI Phase 1: shadcn/ui setup, /dashboard layout, dark mode, top bar
 - Dashboard UI Phase 2: collapsible sidebar with item type links, favorite and recent collections, user area, drawer below 1024px
 - Dashboard UI Phase 3: main area with stats cards, recent collections, pinned items and recent items
+- Prisma 7 + Neon PostgreSQL setup: initial schema and migration, Neon driver adapter client, db:test script
