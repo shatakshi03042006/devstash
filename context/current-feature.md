@@ -27,3 +27,4 @@ Completed
 - Dashboard UI Phase 3: main area with stats cards, recent collections, pinned items and recent items
 - Prisma 7 + Neon PostgreSQL setup: initial schema and migration, Neon driver adapter client, db:test script
 - Seed data: prisma/seed.ts with demo user, system item types, 5 collections and 18 items
+- Dashboard collections: recent collection cards and collection stats from the database (src/lib/db/collections.ts)

@@ -19,7 +19,10 @@ const TYPE_STYLES: Record<string, TypeStyle> = {
   link: { icon: Link, text: "text-emerald-500", border: "border-l-emerald-500" },
 };
 
+export function getTypeStyleByKey(key: string): TypeStyle {
+  return TYPE_STYLES[key] ?? TYPE_STYLES.file;
+}
+
 export function getTypeStyle(typeId: string): TypeStyle {
-  const key = itemTypes.find((type) => type.id === typeId)?.key ?? "file";
-  return TYPE_STYLES[key];
+  return getTypeStyleByKey(itemTypes.find((type) => type.id === typeId)?.key ?? "file");
 }

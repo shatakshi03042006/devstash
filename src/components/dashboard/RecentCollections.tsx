@@ -1,9 +1,11 @@
 import Link from "next/link";
 
 import { CollectionCard } from "@/components/dashboard/CollectionCard";
-import { recentCollections } from "@/lib/collections";
+import { getRecentCollections } from "@/lib/db/collections";
 
-export function RecentCollections() {
+export async function RecentCollections() {
+  const collections = await getRecentCollections();
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -13,7 +15,7 @@ export function RecentCollections() {
         </Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {recentCollections.slice(0, 6).map((collection) => (
+        {collections.map((collection) => (
           <CollectionCard key={collection.id} collection={collection} />
         ))}
       </div>
