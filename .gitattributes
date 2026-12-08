@@ -1,0 +1,2 @@
+# Prisma checksums migration files, so line endings must not change per OS.
+prisma/migrations/** text eol=lf
