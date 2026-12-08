@@ -1,4 +1,5 @@
 import { FolderOpen, Star } from "lucide-react";
+import Link from "next/link";
 
 import { SidebarSection } from "@/components/dashboard/SidebarSection";
 import {
@@ -7,18 +8,26 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { recentCollections } from "@/lib/collections";
-import { collections } from "@/lib/mock-data";
-
-const favorites = collections.filter((collection) => collection.isFavorite);
-const recent = recentCollections.filter((collection) => !collection.isFavorite);
+import { getSidebarCollections, type DashboardCollection } from "@/lib/db/collections";
+import { getTypeStyleByKey } from "@/lib/item-types";
+import { cn } from "@/lib/utils";
 
 interface CollectionListProps {
   label: string;
-  list: typeof collections;
+  list: DashboardCollection[];
+}
+
+function TypeDot({ typeKey }: { typeKey: string }) {
+  return (
+    <span className="flex size-4 shrink-0 items-center justify-center">
+      <span className={cn("size-2.5 rounded-full", getTypeStyleByKey(typeKey).dot)} />
+    </span>
+  );
 }
 
 function CollectionList({ label, list }: CollectionListProps) {
+  if (list.length === 0) return null;
+
   return (
     <>
       <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground uppercase">{label}</p>
@@ -26,7 +35,11 @@ function CollectionList({ label, list }: CollectionListProps) {
         {list.map((collection) => (
           <SidebarMenuItem key={collection.id}>
             <SidebarMenuButton>
-              <FolderOpen className="text-muted-foreground" />
+              {collection.isFavorite ? (
+                <FolderOpen className="text-muted-foreground" />
+              ) : (
+                <TypeDot typeKey={collection.typeKeys[0] ?? "file"} />
+              )}
               <span>{collection.name}</span>
             </SidebarMenuButton>
             <SidebarMenuBadge>
@@ -43,11 +56,23 @@ function CollectionList({ label, list }: CollectionListProps) {
   );
 }
 
-export function SidebarCollections() {
+export async function SidebarCollections() {
+  const { favorites, recent } = await getSidebarCollections();
+
   return (
     <SidebarSection title="Collections">
       <CollectionList label="Favorites" list={favorites} />
       <CollectionList label="Recent" list={recent} />
+      <SidebarMenu className="pt-2">
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="text-muted-foreground"
+            render={<Link href="/collections" />}
+          >
+            <span>View all collections</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
     </SidebarSection>
   );
 }

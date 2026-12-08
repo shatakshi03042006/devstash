@@ -1,4 +1,5 @@
 import { Layers } from "lucide-react";
+import { Suspense } from "react";
 
 import { SidebarCollections } from "@/components/dashboard/SidebarCollections";
 import { SidebarTypes } from "@/components/dashboard/SidebarTypes";
@@ -10,6 +11,7 @@ import {
   SidebarHeader,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function AppSidebar() {
   return (
@@ -21,9 +23,13 @@ export function AppSidebar() {
         <span className="font-semibold">DevStash</span>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarTypes />
+        <Suspense fallback={<Skeleton className="m-2 h-56" />}>
+          <SidebarTypes />
+        </Suspense>
         <SidebarSeparator className="mx-0" />
-        <SidebarCollections />
+        <Suspense fallback={<Skeleton className="m-2 h-56" />}>
+          <SidebarCollections />
+        </Suspense>
       </SidebarContent>
       <SidebarFooter className="border-t">
         <SidebarUser />
