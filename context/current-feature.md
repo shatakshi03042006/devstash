@@ -8,7 +8,7 @@ Add a PRO badge to the Files and Images types in the sidebar.
 
 <!-- Not started | In Progress | completed -->
 
-In Progress
+Completed
 
 ## Goals 
 
@@ -40,3 +40,4 @@ In Progress
 - Dashboard collections: recent collection cards and collection stats from the database (src/lib/db/collections.ts)
 - Dashboard items: pinned items, recent items and item stats from the database (src/lib/db/items.ts), seed pinned items and tags
 - Stats & Sidebar: sidebar item types and collections from the database, type-colored dots on recent collections, view all collections link
+- Pro badge: PRO badge on the Files and Images types in the sidebar
