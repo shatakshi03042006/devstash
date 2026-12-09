@@ -1,32 +1,30 @@
-# Current Feature: Stats & Sidebar
+# Current Feature: Add Pro Badge to Sidebar
 
 <!-- Feature name and short description -->
 
-Show dashboard stats from the database instead of src/lib/mock-data.ts, and show the system item types and real collections in the sidebar.
+Add a PRO badge to the Files and Images types in the sidebar.
 
 ## Status 
 
 <!-- Not started | In Progress | completed -->
 
-Completed
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Main area stats reflect database data, keeping the current design/layout
-- Sidebar shows the system item types with their icons, linking to /items/[typename]
-- Sidebar shows actual collections from the database
-- "View all collections" link under the collections list, going to /collections
-- Favorite collections keep the star icon; recent collections show a colored circle based on the most-used item type in that collection
-- Database functions live in src/lib/db/items.ts (use src/lib/db/collections.ts as reference)
+- Show a PRO badge next to the Files and Images item types in the sidebar
+- Use the ShadCN UI badge component
+- Keep the badge clean and subtle
+- PRO is written in uppercase
 
 ## Notes 
 
 <!-- Any extra notes -->
 
-- Spec: context/features/stats-sidebar-spec.md
-- src/lib/db/items.ts already exists (dashboard items and item stats), so extend it rather than create it
+- Spec: context/features/add-pro-badge-sidebar.md
+- The sidebar types live in src/components/dashboard/SidebarTypes.tsx and already show an item count badge on the right
 
 ## History 
 
