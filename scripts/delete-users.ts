@@ -6,6 +6,7 @@ import "dotenv/config";
 
 import { DEMO_USER_EMAIL } from "../src/lib/db/demo-user";
 import { prisma } from "../src/lib/prisma";
+import { PASSWORD_RESET_PREFIX } from "../src/lib/tokens";
 
 const others = { email: { not: DEMO_USER_EMAIL } };
 
@@ -25,9 +26,11 @@ async function findUsersToDelete() {
 }
 
 async function deleteUsers(emails: string[]) {
+  const identifiers = [...emails, ...emails.map((email) => PASSWORD_RESET_PREFIX + email)];
+
   const [, , users] = await prisma.$transaction([
-    // Verification links aren't related to users, so they don't cascade.
-    prisma.verificationToken.deleteMany({ where: { identifier: { in: emails } } }),
+    // Verification and reset links aren't related to users, so they don't cascade.
+    prisma.verificationToken.deleteMany({ where: { identifier: { in: identifiers } } }),
     // Items go first because they reference the users' custom item types.
     prisma.item.deleteMany({ where: { user: others } }),
     // Everything else belonging to a user is removed by cascade.

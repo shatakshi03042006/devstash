@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { signInWithCredentials } from "@/actions/auth";
@@ -26,6 +27,12 @@ export function SignInForm({ callbackUrl }: SignInFormProps) {
           defaultValue={state.email}
         />
         <FormField label="Password" name="password" type="password" autoComplete="current-password" />
+        <Link
+          href="/forgot-password"
+          className="-mt-2 self-end text-sm text-muted-foreground underline underline-offset-4"
+        >
+          Forgot password?
+        </Link>
         {state.error && (
           <p role="alert" className="text-sm text-destructive">
             {state.error}

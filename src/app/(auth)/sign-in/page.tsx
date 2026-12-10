@@ -34,6 +34,11 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
+      {params.reset === "success" && (
+        <p role="status" className="text-sm text-emerald-500">
+          Password changed. Sign in with your new password.
+        </p>
+      )}
       <VerificationNotice
         registered={first(params.registered)}
         verification={first(params.verification)}

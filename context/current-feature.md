@@ -1,20 +1,40 @@
-# Current Feature
+# Current Feature: Forgot Password
 
 <!-- Feature name and short description -->
+
+Add a "Forgot password?" link that emails the user a link to set a new password, using the existing VerificationToken model for reset tokens.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
+- "Forgot password?" link on the sign-in page
+- `/forgot-password` page with an email field that sends a reset link through Resend
+- Show the same confirmation whether or not the account exists
+- `/reset-password` page, opened from the emailed link, with new password and confirm password fields
+- Validate the new password with the same rules as registration
+- Save the new bcrypt hash, delete the used token and redirect to sign-in with a success message
+- Reset links expire after 1 hour and work only once
+- Invalid, expired or used links show a clear error with a way to request a new one
+- Store reset tokens in the existing `VerificationToken` model (no migration)
+
 ## Notes 
 
 <!-- Any extra notes -->
+
+- Keep reset tokens separate from email verification tokens, e.g. by prefixing the identifier with `password-reset:`, so one kind of link cannot be used as the other
+- Store only a hash of the token, as email verification does
+- Users who signed up with GitHub have no password, so do not send them a reset link
+- Limit how often a reset email can be requested
+- `scripts/delete-users.ts` should also delete reset tokens for the users it removes
+- `EMAIL_VERIFICATION_ENABLED` does not affect this feature; reset emails need Resend either way
+- Without a verified domain, Resend only delivers to the Resend account owner's email, so other users cannot receive reset links yet
 
 ## History 
 
