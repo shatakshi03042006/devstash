@@ -1,6 +1,6 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 
 import { signIn, signOut } from "@/auth";
 import { signInSchema } from "@/lib/auth-schemas";
@@ -8,6 +8,7 @@ import { signInSchema } from "@/lib/auth-schemas";
 export interface SignInState {
   error?: string;
   email?: string;
+  unverified?: boolean;
 }
 
 // Auth.js only follows redirects that stay on this site.
@@ -29,6 +30,9 @@ export async function signInWithCredentials(
   } catch (error) {
     // A successful sign-in throws a redirect, which has to be re-thrown.
     if (!(error instanceof AuthError)) throw error;
+    if (error instanceof CredentialsSignin && error.code === "email_not_verified") {
+      return { email, unverified: true, error: "Verify your email before signing in." };
+    }
     return {
       email,
       error:

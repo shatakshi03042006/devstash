@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { signInWithGitHub } from "@/actions/auth";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { VerificationNotice } from "@/components/auth/VerificationNotice";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,11 +34,10 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      {params.registered && (
-        <p role="status" className="text-sm text-emerald-500">
-          Account created. Sign in to continue.
-        </p>
-      )}
+      <VerificationNotice
+        registered={first(params.registered)}
+        verification={first(params.verification)}
+      />
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

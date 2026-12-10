@@ -9,19 +9,35 @@ import { registerSchema } from "@/lib/auth-schemas";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
-async function register(data: unknown): Promise<string | null> {
+interface RegisterData {
+  verificationRequired: boolean;
+  emailSent: boolean;
+}
+
+interface RegisterResult {
+  error?: string;
+  data?: RegisterData;
+}
+
+// Tells the sign-in page which message to show.
+function registeredStatus(data?: RegisterData) {
+  if (data && !data.verificationRequired) return "ready";
+  return data?.emailSent ? "sent" : "unsent";
+}
+
+async function register(data: unknown): Promise<RegisterResult> {
   try {
     const response = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (response.ok) return null;
+    const result: RegisterResult = await response.json();
+    if (response.ok) return { data: result.data };
 
-    const result: { error?: string } = await response.json();
-    return result.error ?? GENERIC_ERROR;
+    return { error: result.error ?? GENERIC_ERROR };
   } catch {
-    return GENERIC_ERROR;
+    return { error: GENERIC_ERROR };
   }
 }
 
@@ -39,11 +55,11 @@ export function RegisterForm() {
 
     setError(null);
     setPending(true);
-    const failure = await register(data);
+    const result = await register(data);
     setPending(false);
 
-    if (failure) return setError(failure);
-    router.push("/sign-in?registered=1");
+    if (result.error) return setError(result.error);
+    router.push(`/sign-in?registered=${registeredStatus(result.data)}`);
   }
 
   return (

@@ -1,12 +1,17 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { compare } from "bcryptjs";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import GitHub from "next-auth/providers/github";
 
 import authConfig, { credentialFields } from "@/auth.config";
 import { signInSchema } from "@/lib/auth-schemas";
+import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 import { prisma } from "@/lib/prisma";
+
+class EmailNotVerifiedError extends CredentialsSignin {
+  code = "email_not_verified";
+}
 
 async function authorizeCredentials(credentials: Partial<Record<string, unknown>>) {
   const parsed = signInSchema.safeParse(credentials);
@@ -16,6 +21,9 @@ async function authorizeCredentials(credentials: Partial<Record<string, unknown>
   // Users who signed up through GitHub have no password.
   if (!user?.passwordHash) return null;
   if (!(await compare(parsed.data.password, user.passwordHash))) return null;
+
+  // Checked after the password, so only the account owner learns this.
+  if (isEmailVerificationEnabled() && !user.emailVerified) throw new EmailNotVerifiedError();
 
   return { id: user.id, name: user.name, email: user.email, image: user.image };
 }
