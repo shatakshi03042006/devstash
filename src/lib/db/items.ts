@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { DEMO_USER_EMAIL } from "@/lib/db/demo-user";
+import { getUserId } from "@/lib/db/current-user";
 import { compareTypeKeys } from "@/lib/item-types";
 import { prisma } from "@/lib/prisma";
 
@@ -16,13 +16,12 @@ export interface DashboardItem {
   tags: string[];
 }
 
-const ownItems = { user: { email: DEMO_USER_EMAIL } } satisfies Prisma.ItemWhereInput;
-
 async function findItems(where: Prisma.ItemWhereInput, limit?: number): Promise<DashboardItem[]> {
   await connection();
+  const userId = await getUserId();
 
   const items = await prisma.item.findMany({
-    where: { ...ownItems, ...where },
+    where: { ...where, userId },
     orderBy: { createdAt: "desc" },
     take: limit,
     select: {
@@ -54,10 +53,11 @@ export function getRecentItems(limit = 10) {
 
 export async function getItemStats() {
   await connection();
+  const userId = await getUserId();
 
   const [total, favorites] = await Promise.all([
-    prisma.item.count({ where: ownItems }),
-    prisma.item.count({ where: { ...ownItems, isFavorite: true } }),
+    prisma.item.count({ where: { userId } }),
+    prisma.item.count({ where: { userId, isFavorite: true } }),
   ]);
 
   return { total, favorites };
@@ -65,6 +65,7 @@ export async function getItemStats() {
 
 export async function getSystemItemTypes() {
   await connection();
+  const userId = await getUserId();
 
   const types = await prisma.itemType.findMany({
     where: { isSystem: true },
@@ -72,7 +73,7 @@ export async function getSystemItemTypes() {
       id: true,
       key: true,
       name: true,
-      _count: { select: { items: { where: ownItems } } },
+      _count: { select: { items: { where: { userId } } } },
     },
   });
 

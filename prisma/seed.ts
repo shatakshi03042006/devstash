@@ -1,22 +1,25 @@
-// Development and demo data only: creates a login with a publicly known password.
+// Development and demo data only. Set SEED_DEMO_PASSWORD to be able to sign in as the demo user.
 // Must be the first import: src/lib/prisma reads DATABASE_URL when it loads.
 import "dotenv/config";
 
 import { hash } from "bcryptjs";
 
 import type { Prisma } from "../src/generated/prisma/client";
+import { DEMO_USER_EMAIL } from "../src/lib/db/demo-user";
 import { prisma } from "../src/lib/prisma";
 import { COLLECTIONS, SYSTEM_TYPES } from "./seed-data";
 
 type Tx = Prisma.TransactionClient;
 
 async function seedUser(tx: Tx) {
+  const password = process.env.SEED_DEMO_PASSWORD;
   const data = {
     name: "Demo User",
-    passwordHash: await hash("12345678", 12),
+    // Without a password the demo account cannot be signed into.
+    passwordHash: password ? await hash(password, 12) : null,
     emailVerified: new Date(),
   };
-  const email = "demo@devstash.io";
+  const email = DEMO_USER_EMAIL;
   return tx.user.upsert({ where: { email }, update: data, create: { email, ...data } });
 }
 

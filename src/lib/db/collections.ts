@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { DEMO_USER_EMAIL } from "@/lib/db/demo-user";
+import { getUserId } from "@/lib/db/current-user";
 import { prisma } from "@/lib/prisma";
 
 export interface DashboardCollection {
@@ -29,16 +29,15 @@ function rankTypeKeys(keys: string[], defaultKey?: string) {
   );
 }
 
-const ownCollections = { user: { email: DEMO_USER_EMAIL } } satisfies Prisma.CollectionWhereInput;
-
 async function findCollections(
   where: Prisma.CollectionWhereInput,
   limit?: number,
 ): Promise<DashboardCollection[]> {
   await connection();
+  const userId = await getUserId();
 
   const collections = await prisma.collection.findMany({
-    where: { ...ownCollections, ...where },
+    where: { ...where, userId },
     orderBy: { createdAt: "desc" },
     take: limit,
     select: {
@@ -76,10 +75,11 @@ export async function getSidebarCollections(recentLimit = 5) {
 
 export async function getCollectionStats() {
   await connection();
+  const userId = await getUserId();
 
   const [total, favorites] = await Promise.all([
-    prisma.collection.count({ where: ownCollections }),
-    prisma.collection.count({ where: { ...ownCollections, isFavorite: true } }),
+    prisma.collection.count({ where: { userId } }),
+    prisma.collection.count({ where: { userId, isFavorite: true } }),
   ]);
 
   return { total, favorites };

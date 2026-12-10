@@ -1,2 +1,2 @@
-// Stands in for the signed-in user until authentication exists.
+// The account that holds the seeded sample data.
 export const DEMO_USER_EMAIL = "demo@devstash.io";
