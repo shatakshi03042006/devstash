@@ -9,6 +9,7 @@ export const credentialFields = {
 
 // Edge-compatible: no database or bcrypt here, because the proxy imports this file.
 export default {
+  pages: { signIn: "/sign-in" },
   // auth.ts replaces this placeholder with the real password check.
   providers: [GitHub, Credentials({ credentials: credentialFields, authorize: () => null })],
 } satisfies NextAuthConfig;

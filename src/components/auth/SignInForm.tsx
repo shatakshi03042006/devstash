@@ -1,0 +1,37 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { signInWithCredentials } from "@/actions/auth";
+import { FormField } from "@/components/auth/FormField";
+import { Button } from "@/components/ui/button";
+
+interface SignInFormProps {
+  callbackUrl?: string;
+}
+
+export function SignInForm({ callbackUrl }: SignInFormProps) {
+  const [state, action, pending] = useActionState(signInWithCredentials, {});
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
+      <FormField
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        defaultValue={state.email}
+      />
+      <FormField label="Password" name="password" type="password" autoComplete="current-password" />
+      {state.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Signing in..." : "Sign in"}
+      </Button>
+    </form>
+  );
+}

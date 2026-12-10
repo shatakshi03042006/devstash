@@ -1,27 +1,22 @@
-import { Settings } from "lucide-react";
+import Link from "next/link";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { currentUser } from "@/lib/mock-data";
+import { auth } from "@/auth";
+import { UserAvatar } from "@/components/auth/UserAvatar";
+import { SidebarUserMenu } from "@/components/dashboard/SidebarUserMenu";
 
-export function SidebarUser() {
-  const initials = currentUser.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("");
+export async function SidebarUser() {
+  const session = await auth();
+  if (!session?.user) return null;
+
+  const { name, email, image } = session.user;
+  const displayName = name || email || "User";
 
   return (
-    <div className="flex items-center gap-3 p-1">
-      <Avatar>
-        <AvatarFallback>{initials}</AvatarFallback>
-      </Avatar>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{currentUser.name}</p>
-        <p className="truncate text-xs text-muted-foreground">{currentUser.email}</p>
-      </div>
-      <Button variant="ghost" size="icon-sm" aria-label="Settings">
-        <Settings />
-      </Button>
+    <div className="flex items-center gap-2 p-1">
+      <Link href="/profile" aria-label="Profile" className="rounded-full">
+        <UserAvatar name={displayName} image={image} />
+      </Link>
+      <SidebarUserMenu name={displayName} email={email ?? ""} />
     </div>
   );
 }

@@ -1,0 +1,50 @@
+"use server";
+
+import { AuthError } from "next-auth";
+
+import { signIn, signOut } from "@/auth";
+import { signInSchema } from "@/lib/auth-schemas";
+
+export interface SignInState {
+  error?: string;
+  email?: string;
+}
+
+// Auth.js only follows redirects that stay on this site.
+function redirectTarget(formData: FormData) {
+  const callbackUrl = formData.get("callbackUrl");
+  return typeof callbackUrl === "string" && callbackUrl ? callbackUrl : "/dashboard";
+}
+
+export async function signInWithCredentials(
+  _state: SignInState,
+  formData: FormData,
+): Promise<SignInState> {
+  const email = String(formData.get("email") ?? "");
+  const parsed = signInSchema.safeParse({ email, password: formData.get("password") });
+  if (!parsed.success) return { email, error: parsed.error.issues[0].message };
+
+  try {
+    await signIn("credentials", { ...parsed.data, redirectTo: redirectTarget(formData) });
+  } catch (error) {
+    // A successful sign-in throws a redirect, which has to be re-thrown.
+    if (!(error instanceof AuthError)) throw error;
+    return {
+      email,
+      error:
+        error.type === "CredentialsSignin"
+          ? "Invalid email or password"
+          : "Something went wrong. Please try again.",
+    };
+  }
+
+  return {};
+}
+
+export async function signInWithGitHub(formData: FormData) {
+  await signIn("github", { redirectTo: redirectTarget(formData) });
+}
+
+export async function signOutUser() {
+  await signOut({ redirectTo: "/sign-in" });
+}

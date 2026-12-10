@@ -32,7 +32,9 @@ export function AppSidebar() {
         </Suspense>
       </SidebarContent>
       <SidebarFooter className="border-t">
-        <SidebarUser />
+        <Suspense fallback={<Skeleton className="h-10" />}>
+          <SidebarUser />
+        </Suspense>
       </SidebarFooter>
     </Sidebar>
   );
