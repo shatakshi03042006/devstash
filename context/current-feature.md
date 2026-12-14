@@ -1,48 +1,20 @@
-# Current Feature: Rate Limiting for Auth
+# Current Feature
 
 <!-- Feature name and short description -->
-
-Add rate limiting to the authentication flows to stop brute force attacks, credential stuffing and abuse of the email-sending flows.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Rate limit the auth flows below using Upstash Redis with `@upstash/ratelimit` and the sliding window algorithm:
-
-  | Flow | Limit | Window | Key by |
-  |------|-------|--------|--------|
-  | Login (credentials) | 5 attempts | 15 min | IP + email |
-  | Register | 3 attempts | 1 hour | IP |
-  | Forgot password | 3 attempts | 1 hour | IP |
-  | Reset password | 5 attempts | 15 min | IP |
-  | Resend verification | 3 attempts | 15 min | IP + email |
-
-- Reusable utility in `src/lib/rate-limit.ts` returning `{ success, remaining, reset }`
-- Get the IP from the `x-forwarded-for` header
-- API routes return 429 with `{ error: "Too many attempts. Please try again in X minutes." }` and a `Retry-After` header
-- Show a friendly "too many attempts" message on the frontend
-- Fail open: if Upstash is unavailable, or not configured, let the request through
-
 ## Notes 
 
 <!-- Any extra notes -->
-
-- Spec: context/features/rate-limiting-spec.md
-- Needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, from a free Upstash Redis database; add them to `.env`, `.env.example` and Vercel
-- Differences between the spec and this codebase:
-  - Only login (`/api/auth/callback/credentials`) and register (`/api/auth/register`) are API routes. Forgot password, reset password and resend verification are server actions, so they are limited inside the action and return an error message instead of a 429
-  - The app has no toast library; errors are shown inline in the forms, as elsewhere. Adding toasts would be a separate change
-- Login is the tricky one: it goes through NextAuth's credentials handler, so limit it in the sign-in server action and in `authorize`, keyed by IP and email
-- Count login attempts per IP + email so one person cannot lock out another user from a different address
-- Free Upstash tier allows 10k requests a day, enough for this
-- Without the Upstash variables set, rate limiting should be skipped, so local development works unchanged
 
 ## History 
 
@@ -65,3 +37,4 @@ In Progress
 - Email verification: Resend verification link on register, EMAIL_VERIFICATION_ENABLED toggle, script to delete non-demo users
 - Forgot password: emailed single-use reset link, /forgot-password and /reset-password pages
 - Profile page: /profile with user info, usage stats, change password and delete account
+- Rate limiting: Upstash sliding window limits on sign-in, register, forgot and reset password, and resend verification
