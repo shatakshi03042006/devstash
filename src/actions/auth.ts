@@ -4,6 +4,7 @@ import { AuthError, CredentialsSignin } from "next-auth";
 
 import { signIn, signOut } from "@/auth";
 import { signInSchema } from "@/lib/auth-schemas";
+import { LOGIN_LIMITED_MESSAGE } from "@/lib/rate-limit";
 
 export interface SignInState {
   error?: string;
@@ -30,6 +31,9 @@ export async function signInWithCredentials(
   } catch (error) {
     // A successful sign-in throws a redirect, which has to be re-thrown.
     if (!(error instanceof AuthError)) throw error;
+    if (error instanceof CredentialsSignin && error.code === "too_many_attempts") {
+      return { email, error: LOGIN_LIMITED_MESSAGE };
+    }
     if (error instanceof CredentialsSignin && error.code === "email_not_verified") {
       return { email, unverified: true, error: "Verify your email before signing in." };
     }

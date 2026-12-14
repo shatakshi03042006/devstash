@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { registerSchema } from "@/lib/auth-schemas";
 import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, rateLimit, retryAfterSeconds, tooManyAttemptsMessage } from "@/lib/rate-limit";
 import { sendVerification } from "@/lib/verification";
 
 function failure(error: string, status: number) {
@@ -22,6 +23,14 @@ async function trySendVerification(email: string) {
 }
 
 export async function POST(request: Request) {
+  const limit = await rateLimit("register", getClientIp(request.headers));
+  if (!limit.success) {
+    return Response.json(
+      { success: false, error: tooManyAttemptsMessage(limit.reset) },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limit.reset)) } },
+    );
+  }
+
   const body: unknown = await request.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) return failure(parsed.error.issues[0].message, 400);

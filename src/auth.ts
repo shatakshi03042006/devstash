@@ -8,14 +8,23 @@ import authConfig, { credentialFields } from "@/auth.config";
 import { signInSchema } from "@/lib/auth-schemas";
 import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 class EmailNotVerifiedError extends CredentialsSignin {
   code = "email_not_verified";
 }
 
-async function authorizeCredentials(credentials: Partial<Record<string, unknown>>) {
+class TooManyAttemptsError extends CredentialsSignin {
+  code = "too_many_attempts";
+}
+
+async function authorizeCredentials(credentials: Partial<Record<string, unknown>>, request: Request) {
   const parsed = signInSchema.safeParse(credentials);
   if (!parsed.success) return null;
+
+  // Here, not in the sign-in form, so posting straight to the Auth.js endpoint is limited too.
+  const key = `${getClientIp(request.headers)}:${parsed.data.email}`;
+  if (!(await rateLimit("login", key)).success) throw new TooManyAttemptsError();
 
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   // Users who signed up through GitHub have no password.

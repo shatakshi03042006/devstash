@@ -1,10 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import { emailSchema } from "@/lib/auth-schemas";
 import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, rateLimit, tooManyAttemptsMessage } from "@/lib/rate-limit";
 import { sendVerification, wasSentRecently } from "@/lib/verification";
 
 export interface ResendState {
@@ -24,6 +26,9 @@ export async function resendVerification(
   if (!parsed.success) return { message: parsed.error.issues[0].message };
 
   const { email } = parsed.data;
+
+  const limit = await rateLimit("resendVerification", `${getClientIp(await headers())}:${email}`);
+  if (!limit.success) return { message: tooManyAttemptsMessage(limit.reset) };
 
   try {
     const user = await prisma.user.findUnique({
