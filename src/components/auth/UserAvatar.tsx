@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 interface UserAvatarProps {
   name: string;
   image?: string | null;
+  size?: "default" | "sm" | "lg";
 }
 
 // "Brad Traversy" -> "BT"; at most the first and last word.
@@ -12,9 +13,9 @@ function getInitials(name: string) {
   return picked.map((word) => word.charAt(0).toUpperCase()).join("");
 }
 
-export function UserAvatar({ name, image }: UserAvatarProps) {
+export function UserAvatar({ name, image, size }: UserAvatarProps) {
   return (
-    <Avatar>
+    <Avatar size={size}>
       {image && <AvatarImage src={image} alt="" />}
       <AvatarFallback>{getInitials(name)}</AvatarFallback>
     </Avatar>

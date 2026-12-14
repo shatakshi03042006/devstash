@@ -29,6 +29,14 @@ export const registerSchema = z
   })
   .refine(passwordsMatch, mismatch);
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine(passwordsMatch, mismatch);
+
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(1),

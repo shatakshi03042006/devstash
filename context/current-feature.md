@@ -1,20 +1,38 @@
-# Current Feature
+# Current Feature: Profile Page
 
 <!-- Feature name and short description -->
+
+Create the profile page with user info, usage stats, change password and delete account.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
+- Profile page at the `/profile` route, protected so only signed-in users can open it
+- Show user info: email, name, avatar (GitHub image, or initials) and account creation date
+- Show usage stats: total items, total collections, and a count for each item type (snippets, prompts, notes, commands, links, files, images)
+- Change password, shown only to users who signed up with email and password (not GitHub)
+- Delete account, with a confirmation dialog to prevent accidental deletion
+- Follow the existing patterns for data fetching and components
+
 ## Notes 
 
 <!-- Any extra notes -->
+
+- Spec: context/features/profile-spec.md
+- The sidebar avatar already links to `/profile`, which currently shows a 404
+- Avatar logic: use the GitHub image if there is one, otherwise initials from the name or email (`UserAvatar` already does this)
+- `/profile` is outside `/dashboard`, so `src/proxy.ts` needs to protect it too, and it needs the sidebar layout to match the dashboard
+- Stats must count only the signed-in user's own items and collections
+- Deleting an account removes all of its items, collections and tags, so the confirmation should say so
+- Changing a password should ask for the current password
+- A user who deletes their account must be signed out afterwards
 
 ## History 
 
