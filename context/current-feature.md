@@ -1,46 +1,20 @@
-# Current Feature: Collection Create
+# Current Feature
 
 <!-- Feature name and short description -->
-
-Create a new collection from a button in the top bar. A modal collects a name and a description, and the app updates everywhere collections show once it is saved.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Add a "New Collection" button in the top bar, next to "New Item"
-- The button opens a modal (shadcn/ui Dialog) with the fields:
-  - Name (required)
-  - Description (optional)
-- Validate on the server with Zod, in `src/lib/collection-schemas.ts`
-- Follow the item patterns:
-  - Collections are scoped to the user: `userId` comes from the session, never from the client
-  - Add a `createCollection` function in `src/lib/db/collections.ts`
-  - Server components read collections through `lib/db` functions
-  - Create through a server action in `src/actions/collections.ts`; API routes only for client-side fetches
-- Show a success toast and an error toast
-- On success, close the modal and refresh everything that shows collections:
-  - Sidebar collections
-  - Dashboard recent collections and stats cards
-  - Profile usage stats
-- Add Vitest tests for the new server code (validation, success, duplicate name, errors)
-
 ## Notes 
 
 <!-- Any extra notes -->
-
-- Collection names are unique per user (`@@unique([userId, name])`), so a duplicate name needs a clear error message
-- Existing reads are in `src/lib/db/collections.ts` (`getRecentCollections`, `getSidebarCollections`, `getCollectionStats`), used by the sidebar, dashboard and profile
-- The `Collection` model has `name`, `description`, `isFavorite` and an optional `defaultTypeId`. This feature sets only name and description
-- Decision: the create form uses a server action, matching items and `context/coding-standards.md`. Add an API route only if a client-side fetch is needed
-- Free plan limits (3 collections) are not enforced yet, since billing does not exist
-- Toasts use the existing `sonner` setup, and `<Toaster />` is already in the root layout
 
 ## History 
 
@@ -68,3 +42,4 @@ In Progress
 - Item create and delete: New Item dialog with type-based fields, `createItem` and `deleteItem` server actions, delete confirmation dialog and toasts
 - Code editor: Monaco editor for snippets and commands in the New Item dialog, with window dots, language label, copy button and fluid height up to 400px
 - Markdown editor: Write and Preview tabs with GitHub Flavored Markdown for notes and prompts in the New Item dialog, with copy button, themed preview and fluid height up to 400px
+- Collection create: New Collection button in the top bar with a name and description modal, `createCollection` server action scoped to the user, toasts and refresh of the sidebar, dashboard and profile stats
