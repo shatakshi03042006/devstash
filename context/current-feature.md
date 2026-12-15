@@ -1,20 +1,32 @@
-# Current Feature
+# Current Feature: Global Search / Command Palette
 
-<!-- Feature name and short description -->
+Add a global command palette (Cmd+K / Ctrl+K) with fuzzy search across items and collections. Spec: `context/features/global-search-spec.md`.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
-<!-- Goals and requirements -->
+- Open the palette with Cmd+K (Mac) or Ctrl+K (Windows)
+- Fuzzy search across all of the user's items and collections
+- Group results into an Items section and a Collections section
+- Support keyboard navigation (arrow keys, Enter to select)
+- Show the item type icon on items and the item count on collections
+- Selecting a collection goes to its collection page; selecting an item goes to the item drawer
+- Clicking the TopBar search input opens the palette
+- Show the ⌘K hint in the search input placeholder
 
 ## Notes 
 
-<!-- Any extra notes -->
+- Use the shadcn `cmdk` Command component
+- Search is client-side with no server round-trips; pre-fetch the searchable data on app load
+- Search data: items (id, title, type, content preview) and collections (id, name, itemCount)
+- Reuse the existing data fetching functions; scope all data to the signed-in user
+- There is no item drawer yet, so decide where selecting an item should go (for example the item's type page) or build the drawer separately
+- Content previews are loaded for every item up front, so keep them short
 
 ## History 
 
