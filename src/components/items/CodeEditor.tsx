@@ -1,11 +1,9 @@
 "use client";
 
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/items/CopyButton";
 import { toMonacoLanguage } from "@/lib/code-language";
 
 const THEME = "devstash-dark";
@@ -39,7 +37,6 @@ export function CodeEditor({ value, language = "", onChange, label = "Code" }: C
   const readOnly = !onChange;
   const minHeight = readOnly ? 60 : 160;
   const [height, setHeight] = useState(minHeight);
-  const [copied, setCopied] = useState(false);
 
   // Grows with the content up to the maximum, then scrolls.
   const handleMount: OnMount = (editor) => {
@@ -47,16 +44,6 @@ export function CodeEditor({ value, language = "", onChange, label = "Code" }: C
     editor.onDidContentSizeChange(fit);
     fit();
   };
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Couldn't copy to the clipboard.");
-    }
-  }
 
   return (
     <div className="min-w-0 overflow-hidden rounded-lg border bg-card">
@@ -70,16 +57,7 @@ export function CodeEditor({ value, language = "", onChange, label = "Code" }: C
           <span className="truncate text-xs text-muted-foreground">
             {language.trim() || "plain text"}
           </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={copied ? "Copied" : "Copy code"}
-            onClick={handleCopy}
-            disabled={!value}
-          >
-            {copied ? <Check /> : <Copy />}
-          </Button>
+          <CopyButton value={value} label="Copy code" />
         </div>
       </div>
       <Editor

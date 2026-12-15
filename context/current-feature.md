@@ -1,20 +1,49 @@
-# Current Feature
+# Current Feature: Markdown Editor
 
 <!-- Feature name and short description -->
+
+Add a Markdown editor component for notes and prompts, with Write and Preview tabs and dark theme styling.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
+- Create a `MarkdownEditor` component with Write and Preview tabs
+- Replace the Textarea with `MarkdownEditor` for notes and prompts only
+- Keep `CodeEditor` for snippets and commands, with no changes
+- Use `react-markdown` with `remark-gfm` for GitHub Flavored Markdown
+- Match the dark theme (`bg-[#1e1e1e]` container, `bg-[#2d2d2d]` header)
+- Add a copy button in the header, styled like the `CodeEditor` one
+- Support both display (readonly) and edit modes
+  - Readonly: show only the Preview tab
+  - Edit: default to the Write tab, with Preview available
+- Preview styling, using a custom `.markdown-preview` class for reliable dark mode:
+  - Headings h1 to h6 visually distinct in size and weight
+  - Code blocks with a dark background and monospace font
+  - Inline code with a subtle background highlight
+  - Ordered and unordered lists with indentation and bullets
+  - Blockquotes with a left border accent
+  - Links in blue with a hover state
+  - Tables with borders and a header background
+- Fluid height with a max of 400px, matching `CodeEditor`
+
 ## Notes 
 
 <!-- Any extra notes -->
+
+- Spec: `context/features/markdown-editor-spec.md`
+- The spec's integration points don't all exist yet:
+  - "NewItemDialog" is `NewItemForm` in `src/components/items/NewItemForm.tsx`
+  - There is no `ItemDrawer` (view or edit), so readonly mode has no consumer yet, as with `CodeEditor`
+- The spec's `#1e1e1e` and `#2d2d2d` differ from `CodeEditor`, which uses `bg-card` with a `#171717` editor. Decide whether to follow the spec or match `CodeEditor`
+- `react-markdown` and `remark-gfm` are not installed yet
+- Keep rendered Markdown safe: no raw HTML, since users can save any text
 
 ## History 
 
