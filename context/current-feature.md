@@ -1,20 +1,33 @@
-# Current Feature
+# Current Feature: Collection Actions
 
-<!-- Feature name and short description -->
+Edit, delete and favorite buttons on the collection page, and a three dots menu on collection cards.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
-<!-- Goals and requirements -->
+- Add edit, delete and favorite buttons to the `/collections/[id]` page
+- Edit opens a modal to edit the collection metadata (name and description), with an `updateCollection` server action scoped to the user
+- Delete asks for confirmation first, with a `deleteCollection` server action scoped to the user
+- Deleting a collection must NOT delete its items; they just stop belonging to that collection (the join rows cascade)
+- After deleting from the collection page, redirect to `/collections`
+- The favorite button is only an icon/button for now, with no favorite functionality
+- On the cards at `/collections` and the dashboard, the three dots icon opens a dropdown with edit, delete and favorite
+- Clicking anywhere else on a card goes to that collection's page, and the three dots menu must not trigger that navigation
+- Show toasts and refresh the sidebar, dashboard and profile stats after changes
+- Add unit tests for the server actions and db functions
 
 ## Notes 
 
-<!-- Any extra notes -->
+- Favorite is a placeholder: render the icon/button and the menu entry but don't wire it up
+- Reuse the New Collection modal form and the delete item confirmation dialog patterns
+- Scope all queries to the signed-in user
+- Existing collection names are unique per user, so editing to a taken name should return a friendly error
+- Unfinished earlier feature, kept in git stashes: the New Item collection picker (the Edit Item form and `updateItem` don't exist yet)
 
 ## History 
 

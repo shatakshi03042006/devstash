@@ -12,3 +12,9 @@ export const createCollectionSchema = z.object({
 });
 
 export type CreateCollectionInput = z.infer<typeof createCollectionSchema>;
+
+export const updateCollectionSchema = createCollectionSchema.extend({
+  id: z.string("Collection not found.").min(1, "Collection not found."),
+});
+
+export type UpdateCollectionInput = z.infer<typeof updateCollectionSchema>;

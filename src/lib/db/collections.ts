@@ -68,6 +68,7 @@ export interface CollectionDetails {
   id: string;
   name: string;
   description: string | null;
+  isFavorite: boolean;
 }
 
 // Returns null when the collection doesn't exist or belongs to someone else.
@@ -77,7 +78,7 @@ export async function getCollectionById(id: string): Promise<CollectionDetails |
 
   return prisma.collection.findFirst({
     where: { id, userId },
-    select: { id: true, name: true, description: true },
+    select: { id: true, name: true, description: true, isFavorite: true },
   });
 }
 
@@ -124,4 +125,40 @@ export async function createCollection(data: NewCollectionData) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
     throw error;
   }
+}
+
+export interface UpdateCollectionData {
+  name: string;
+  description?: string;
+}
+
+// Another user's collection is "not-found" too.
+export async function updateCollection(
+  id: string,
+  data: UpdateCollectionData,
+): Promise<"updated" | "not-found" | "duplicate"> {
+  const userId = await getUserId();
+
+  try {
+    const { count } = await prisma.collection.updateMany({
+      where: { id, userId },
+      // An empty description clears the stored one.
+      data: { name: data.name, description: data.description ?? null },
+    });
+    return count > 0 ? "updated" : "not-found";
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return "duplicate";
+    }
+    throw error;
+  }
+}
+
+// Returns false when the collection doesn't exist or belongs to someone else.
+export async function deleteCollection(id: string) {
+  const userId = await getUserId();
+
+  // Only the item links are removed (by cascade); the items themselves stay.
+  const { count } = await prisma.collection.deleteMany({ where: { id, userId } });
+  return count > 0;
 }
