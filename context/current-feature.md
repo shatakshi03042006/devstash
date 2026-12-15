@@ -1,31 +1,20 @@
-# Current Feature: Pagination
+# Current Feature
 
-Add pagination for items and collections listings with numbered page links.
+<!-- Feature name and short description -->
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Add pagination to `/items/[type]` and `/collections/[id]` pages
-- Pagination controls at the bottom with page numbers and prev/next links
-- Disable (grey out) prev/next when not available
-- Use constants: `ITEMS_PER_PAGE = 21`, `COLLECTIONS_PER_PAGE = 21`
-- Dashboard limits: `DASHBOARD_COLLECTIONS_LIMIT = 6`, `DASHBOARD_RECENT_ITEMS_LIMIT = 10`
-- Do not fetch all resources at once; only fetch the amount a page requires
-
 ## Notes 
 
 <!-- Any extra notes -->
-
-- Source spec: `context/features/pagination-spec.md`
-- Fetch with DB-level pagination (skip/take plus a count query) rather than slicing in memory
-- The `/collections` list page is not named in the spec, but `COLLECTIONS_PER_PAGE` suggests paginating it too
 
 ## History 
 
@@ -57,3 +46,4 @@ In Progress
 - Collections pages: `/collections` list and `/collections/[id]` item view using the existing cards, collection cards and sidebar entries link to their pages, routes protected by the proxy
 - Collection actions: edit modal, delete confirmation and disabled favorite button on `/collections/[id]`, three dots menu on collection cards, `updateCollection` and `deleteCollection` server actions that keep the items
 - Global search: Cmd+K / Ctrl+K command palette with client-side fuzzy search across items and collections, opened from the top bar search box; item results go to the type page until an item drawer exists
+- Pagination: numbered page links with disabled prev/next on `/items/[type]`, `/collections/[id]` and `/collections`, skip/take plus count queries (21 per page), pagination and dashboard limit constants in src/lib/constants.ts
