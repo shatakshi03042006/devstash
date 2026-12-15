@@ -19,8 +19,9 @@ Read the following to get the full context of the project:
 - `npm run dev` — dev server (http://localhost:3000)
 - `npm run build` / `npm start` — production build / serve
 - `npm run lint` — ESLint (flat config in `eslint.config.mjs`)
+- `npm test` — Vitest, single run (`npm run test:watch` for watch mode)
 
-There is no test runner configured.
+Tests cover server actions and utilities only, not components. Test files sit next to the source as `*.test.ts` (see `context/coding-standards.md`).
 
 ## Next.js version caveat
 

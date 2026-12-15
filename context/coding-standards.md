@@ -93,7 +93,9 @@ Example v4 configuration:
 
 - Vitest for unit tests (server actions and utilities only, not components)
 - Test files live next to source files: `feature.test.ts`
-- Run tests: `npm run test` (single run) or `npm run test:watch` (watch mode)
+- Run tests: `npm test` (single run) or `npm run test:watch` (watch mode)
+- Config is `vitest.config.ts` (node environment, `@` alias for `src/`)
+- Mock `@/lib/prisma`, `@/auth` and `@/lib/db/current-user` in action tests; use `vi.hoisted()` so the mocks exist before the imports
 - Use `vi.mock()` for external dependencies (Prisma, Resend, etc.)
 - Use `vi.useFakeTimers()` for time-dependent logic
 
