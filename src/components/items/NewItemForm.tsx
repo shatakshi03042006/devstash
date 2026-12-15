@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { createItem } from "@/actions/items";
+import { CodeEditor } from "@/components/items/CodeEditor";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,10 @@ interface NewItemFormProps {
 export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormProps) {
   const [type, setType] = useState<CreatableTypeKey>(defaultType);
   const [state, action, pending] = useActionState(createItem, {});
+  // Held here so it survives switching types and feeds the code editor.
+  const [content, setContent] = useState("");
+  const [language, setLanguage] = useState("");
+  const isCode = HAS_LANGUAGE.includes(type);
 
   useEffect(() => {
     if (!state.success) return;
@@ -80,17 +85,31 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
         </div>
       ) : (
         <>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="content">Content</Label>
-            <Textarea
-              id="content"
-              name="content"
-              rows={6}
-              required
-              className={HAS_LANGUAGE.includes(type) ? "font-mono" : undefined}
-            />
-          </div>
-          {HAS_LANGUAGE.includes(type) && (
+          {isCode ? (
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-sm font-medium">Content</span>
+              <CodeEditor
+                value={content}
+                language={language || (type === "command" ? "bash" : "")}
+                onChange={setContent}
+                label="Content"
+              />
+              <input type="hidden" name="content" value={content} />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="content">Content</Label>
+              <Textarea
+                id="content"
+                name="content"
+                rows={6}
+                required
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+              />
+            </div>
+          )}
+          {isCode && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="language">Language</Label>
               <Input
@@ -99,6 +118,8 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
                 maxLength={50}
                 placeholder={type === "command" ? "bash" : "typescript"}
                 autoComplete="off"
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
               />
             </div>
           )}
@@ -117,7 +138,8 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
       )}
 
       <DialogFooter>
-        <Button type="submit" disabled={pending}>
+        {/* The editor's hidden input can't be `required`, so block empty code here. */}
+        <Button type="submit" disabled={pending || (isCode && !content.trim())}>
           {pending ? "Creating..." : "Create item"}
         </Button>
       </DialogFooter>
