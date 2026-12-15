@@ -1,4 +1,6 @@
-# Current Feature
+# Current Feature: Settings Page
+
+Add a protected `/settings` page, linked from the user dropdown in the sidebar, and move the account actions from the profile page to it.
 
 <!-- Feature name and short description -->
 
@@ -6,15 +8,24 @@
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
+- Create a `/settings` page
+- Add a Settings link to the user icon dropdown at the bottom of the sidebar
+- Protect `/settings` the same way as the other signed-in routes (src/proxy.ts)
+- Move the account actions (change password and delete account) from `/profile` to `/settings`
+- Remove the account actions from `/profile`
+
 ## Notes 
 
 <!-- Any extra notes -->
+
+- The request says "forgot password", but `/profile` only has a Change password form (shown to users with a password) and a Delete account dialog; those are what move. The separate `/forgot-password` page is unchanged
+- Existing pieces: `ProfileActions`, `ChangePasswordForm` and `DeleteAccountDialog` in `src/components/profile/`; user dropdown is `SidebarUser.tsx`
 
 ## History 
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ProfileActions } from "@/components/profile/ProfileActions";
 import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { ProfileStats } from "@/components/profile/ProfileStats";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,9 +16,6 @@ export default function ProfilePage() {
       </Suspense>
       <Suspense fallback={<Skeleton className="h-48" />}>
         <ProfileStats />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-64" />}>
-        <ProfileActions />
       </Suspense>
     </div>
   );

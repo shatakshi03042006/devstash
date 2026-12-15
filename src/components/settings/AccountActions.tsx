@@ -1,9 +1,9 @@
-import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
-import { DeleteAccountDialog } from "@/components/profile/DeleteAccountDialog";
+import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
+import { DeleteAccountDialog } from "@/components/settings/DeleteAccountDialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getProfileUser } from "@/lib/db/profile";
 
-export async function ProfileActions() {
+export async function AccountActions() {
   const { hasPassword } = await getProfileUser();
 
   return (
