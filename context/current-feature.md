@@ -1,6 +1,4 @@
-# Current Feature: Settings Page
-
-Add a protected `/settings` page, linked from the user dropdown in the sidebar, and move the account actions from the profile page to it.
+# Current Feature
 
 <!-- Feature name and short description -->
 
@@ -8,24 +6,15 @@ Add a protected `/settings` page, linked from the user dropdown in the sidebar, 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Create a `/settings` page
-- Add a Settings link to the user icon dropdown at the bottom of the sidebar
-- Protect `/settings` the same way as the other signed-in routes (src/proxy.ts)
-- Move the account actions (change password and delete account) from `/profile` to `/settings`
-- Remove the account actions from `/profile`
-
 ## Notes 
 
 <!-- Any extra notes -->
-
-- The request says "forgot password", but `/profile` only has a Change password form (shown to users with a password) and a Delete account dialog; those are what move. The separate `/forgot-password` page is unchanged
-- Existing pieces: `ProfileActions`, `ChangePasswordForm` and `DeleteAccountDialog` in `src/components/profile/`; user dropdown is `SidebarUser.tsx`
 
 ## History 
 
@@ -58,3 +47,4 @@ In Progress
 - Collection actions: edit modal, delete confirmation and disabled favorite button on `/collections/[id]`, three dots menu on collection cards, `updateCollection` and `deleteCollection` server actions that keep the items
 - Global search: Cmd+K / Ctrl+K command palette with client-side fuzzy search across items and collections, opened from the top bar search box; item results go to the type page until an item drawer exists
 - Pagination: numbered page links with disabled prev/next on `/items/[type]`, `/collections/[id]` and `/collections`, skip/take plus count queries (21 per page), pagination and dashboard limit constants in src/lib/constants.ts
+- Settings page: protected `/settings` page linked from the sidebar user dropdown, change password and delete account moved there from `/profile`
