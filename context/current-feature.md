@@ -1,6 +1,4 @@
-# Current Feature: Homepage Mockup
-
-A static marketing homepage prototype for DevStash in `prototypes/homepage/` (`index.html`, `styles.css`, `script.js`), built around a "chaos to order" hero.
+# Current Feature
 
 <!-- Feature name and short description -->
 
@@ -8,35 +6,15 @@ A static marketing homepage prototype for DevStash in `prototypes/homepage/` (`i
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
-- Create `prototypes/homepage/` with `index.html`, `styles.css` and `script.js`
-- Dark theme using the item type colors: snippet `#3b82f6`, prompt `#f59e0b`, command `#06b6d4`, note `#22c55e`, file `#64748b`, image `#ec4899`, URL `#6366f1`
-- Fixed navigation: logo, Features/Pricing links, Sign In and Get Started buttons; gets more opaque on scroll
-- Hero text above the visual: "Stop Losing Your Developer Knowledge" headline with gradient text, subheadline about scattered knowledge, CTA buttons
-- Hero visual with three parts side by side:
-  - Chaos container ("Your knowledge today...") with 8 floating icons: Notion, GitHub, Slack, VS Code, browser tabs, terminal, text file, bookmark
-  - Pulsing arrow in the centre (CSS pulse)
-  - Dashboard preview ("...with DevStash") with a sidebar of nav items and a grid of item cards with type-colored top borders
-- Chaos icons animate with `requestAnimationFrame`: drift randomly, bounce off walls, subtle rotation and scale pulsing, move away from the mouse cursor
-- Features section: 6 cards (Code Snippets, AI Prompts, Instant Search, Commands, Files & Docs, Collections), each in its item type accent color
-- AI section: left column with "Pro Feature" badge and checklist of AI capabilities, right column with a code editor mockup showing an "AI Generated Tags" demo
-- Pricing: Free ($0, 50 items, 3 collections) vs Pro ($8/mo, unlimited, AI features); Pro highlighted with a "Most Popular" badge; toggle for the yearly $72 option
-- CTA section: "Ready to Organize Your Knowledge?" with a button
-- Footer: logo, link columns, copyright with the current year
-- Elements fade in when scrolled into view
-- Responsive: on mobile the chaos, arrow and dashboard stack vertically, grids become a single column, and the arrow rotates 90° to point down
-
 ## Notes 
 
 <!-- Any extra notes -->
-
-- Source spec: `context/features/homepage-mockup-spec.md`
-- A standalone HTML/CSS/JS prototype outside the Next.js app (`src/`), so no Tailwind, React or database work is involved
 
 ## History 
 
@@ -70,3 +48,4 @@ In Progress
 - Global search: Cmd+K / Ctrl+K command palette with client-side fuzzy search across items and collections, opened from the top bar search box; item results go to the type page until an item drawer exists
 - Pagination: numbered page links with disabled prev/next on `/items/[type]`, `/collections/[id]` and `/collections`, skip/take plus count queries (21 per page), pagination and dashboard limit constants in src/lib/constants.ts
 - Settings page: protected `/settings` page linked from the sidebar user dropdown, change password and delete account moved there from `/profile`
+- Homepage mockup: static marketing homepage prototype in prototypes/homepage/ with a chaos-to-order animated hero, features, AI, pricing with yearly toggle, CTA and footer sections, responsive
