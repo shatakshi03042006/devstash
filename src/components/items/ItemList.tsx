@@ -3,12 +3,12 @@ import type { DashboardItem } from "@/lib/db/items";
 
 interface ItemListProps {
   items: DashboardItem[];
-  typeKey: string;
+  emptyMessage: string;
 }
 
-export function ItemList({ items, typeKey }: ItemListProps) {
+export function ItemList({ items, emptyMessage }: ItemListProps) {
   if (items.length === 0) {
-    return <p className="text-muted-foreground">No {typeKey} items yet.</p>;
+    return <p className="text-muted-foreground">{emptyMessage}</p>;
   }
 
   return (

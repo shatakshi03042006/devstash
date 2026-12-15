@@ -21,7 +21,7 @@ async function TypeItems({ params }: { params: PageProps<"/items/[type]">["param
           {items.length} {items.length === 1 ? "item" : "items"}
         </p>
       </div>
-      <ItemList items={items} typeKey={typeKey} />
+      <ItemList items={items} emptyMessage={`No ${typeKey} items yet.`} />
     </>
   );
 }

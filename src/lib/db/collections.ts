@@ -60,6 +60,27 @@ async function findCollections(
   }));
 }
 
+export function getAllCollections() {
+  return findCollections({});
+}
+
+export interface CollectionDetails {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
+// Returns null when the collection doesn't exist or belongs to someone else.
+export async function getCollectionById(id: string): Promise<CollectionDetails | null> {
+  await connection();
+  const userId = await getUserId();
+
+  return prisma.collection.findFirst({
+    where: { id, userId },
+    select: { id: true, name: true, description: true },
+  });
+}
+
 export function getRecentCollections(limit = 6) {
   return findCollections({}, limit);
 }

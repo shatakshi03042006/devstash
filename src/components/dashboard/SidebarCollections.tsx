@@ -34,7 +34,7 @@ function CollectionList({ label, list }: CollectionListProps) {
       <SidebarMenu>
         {list.map((collection) => (
           <SidebarMenuItem key={collection.id}>
-            <SidebarMenuButton>
+            <SidebarMenuButton render={<Link href={`/collections/${collection.id}`} />}>
               {collection.isFavorite ? (
                 <FolderOpen className="text-muted-foreground" />
               ) : (

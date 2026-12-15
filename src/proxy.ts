@@ -24,5 +24,5 @@ export const proxy = auth((request) => {
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/items/:path*", "/profile", "/sign-in", "/register"],
+  matcher: ["/dashboard/:path*", "/items/:path*", "/collections/:path*", "/profile", "/sign-in", "/register"],
 };
