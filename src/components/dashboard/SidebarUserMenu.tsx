@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 
 import { signOutUser } from "@/actions/auth";
 import {
@@ -26,6 +27,10 @@ export function SidebarUserMenu({ name, email }: SidebarUserMenuProps) {
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top">
+        <DropdownMenuItem render={<Link href="/settings" />}>
+          <Settings />
+          Settings
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => signOutUser()}>
           <LogOut />
           Sign out
