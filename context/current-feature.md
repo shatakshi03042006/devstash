@@ -1,32 +1,20 @@
-# Current Feature: Global Search / Command Palette
+# Current Feature
 
-Add a global command palette (Cmd+K / Ctrl+K) with fuzzy search across items and collections. Spec: `context/features/global-search-spec.md`.
+<!-- Feature name and short description -->
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
-- Open the palette with Cmd+K (Mac) or Ctrl+K (Windows)
-- Fuzzy search across all of the user's items and collections
-- Group results into an Items section and a Collections section
-- Support keyboard navigation (arrow keys, Enter to select)
-- Show the item type icon on items and the item count on collections
-- Selecting a collection goes to its collection page; selecting an item goes to the item drawer
-- Clicking the TopBar search input opens the palette
-- Show the ⌘K hint in the search input placeholder
+<!-- Goals and requirements -->
 
 ## Notes 
 
-- Use the shadcn `cmdk` Command component
-- Search is client-side with no server round-trips; pre-fetch the searchable data on app load
-- Search data: items (id, title, type, content preview) and collections (id, name, itemCount)
-- Reuse the existing data fetching functions; scope all data to the signed-in user
-- There is no item drawer yet, so decide where selecting an item should go (for example the item's type page) or build the drawer separately
-- Content previews are loaded for every item up front, so keep them short
+<!-- Any extra notes -->
 
 ## History 
 
@@ -57,3 +45,4 @@ In Progress
 - Collection create: New Collection button in the top bar with a name and description modal, `createCollection` server action scoped to the user, toasts and refresh of the sidebar, dashboard and profile stats
 - Collections pages: `/collections` list and `/collections/[id]` item view using the existing cards, collection cards and sidebar entries link to their pages, routes protected by the proxy
 - Collection actions: edit modal, delete confirmation and disabled favorite button on `/collections/[id]`, three dots menu on collection cards, `updateCollection` and `deleteCollection` server actions that keep the items
+- Global search: Cmd+K / Ctrl+K command palette with client-side fuzzy search across items and collections, opened from the top bar search box; item results go to the type page until an item drawer exists
