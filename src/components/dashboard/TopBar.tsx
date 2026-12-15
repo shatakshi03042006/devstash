@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 
+import { NewCollectionButton } from "@/components/collections/NewCollectionButton";
 import { NewItemButton } from "@/components/items/NewItemButton";
 import { Input } from "@/components/ui/input";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -21,7 +22,10 @@ export function TopBar() {
             ⌘K
           </kbd>
         </div>
-        <NewItemButton />
+        <div className="flex shrink-0 items-center gap-2">
+          <NewCollectionButton />
+          <NewItemButton />
+        </div>
       </div>
     </header>
   );

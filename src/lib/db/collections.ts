@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { getUserId } from "@/lib/db/current-user";
 import { prisma } from "@/lib/prisma";
 
@@ -83,4 +83,24 @@ export async function getCollectionStats() {
   ]);
 
   return { total, favorites };
+}
+
+export interface NewCollectionData {
+  name: string;
+  description?: string;
+}
+
+// Returns null when the user already has a collection with this name.
+export async function createCollection(data: NewCollectionData) {
+  const userId = await getUserId();
+
+  try {
+    return await prisma.collection.create({
+      data: { userId, name: data.name, description: data.description },
+      select: { id: true },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
+    throw error;
+  }
 }
