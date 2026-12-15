@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { prisma } = vi.hoisted(() => ({
-  prisma: { collection: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() } },
+  prisma: { collection: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() } },
 }));
 
 vi.mock("next/server", () => ({ connection: vi.fn() }));
@@ -9,7 +9,13 @@ vi.mock("@/lib/prisma", () => ({ prisma }));
 vi.mock("@/lib/db/current-user", () => ({ getUserId: vi.fn().mockResolvedValue("user_1") }));
 
 import { Prisma } from "@/generated/prisma/client";
-import { createCollection, getAllCollections, getCollectionById } from "@/lib/db/collections";
+import {
+  createCollection,
+  deleteCollection,
+  getAllCollections,
+  getCollectionById,
+  updateCollection,
+} from "@/lib/db/collections";
 
 function prismaError(code: string) {
   return new Prisma.PrismaClientKnownRequestError("failed", { code, clientVersion: "test" });
@@ -54,12 +60,12 @@ describe("getAllCollections", () => {
 
 describe("getCollectionById", () => {
   it("only finds the signed-in user's collection", async () => {
-    prisma.collection.findFirst.mockResolvedValue({ id: "c1", name: "A", description: null });
+    prisma.collection.findFirst.mockResolvedValue({ id: "c1", name: "A", description: null, isFavorite: false });
 
-    expect(await getCollectionById("c1")).toEqual({ id: "c1", name: "A", description: null });
+    expect(await getCollectionById("c1")).toEqual({ id: "c1", name: "A", description: null, isFavorite: false });
     expect(prisma.collection.findFirst).toHaveBeenCalledWith({
       where: { id: "c1", userId: "user_1" },
-      select: { id: true, name: true, description: true },
+      select: { id: true, name: true, description: true, isFavorite: true },
     });
   });
 
@@ -67,5 +73,52 @@ describe("getCollectionById", () => {
     prisma.collection.findFirst.mockResolvedValue(null);
 
     expect(await getCollectionById("nope")).toBeNull();
+  });
+});
+
+describe("updateCollection", () => {
+  it("updates only the signed-in user's collection and clears an empty description", async () => {
+    prisma.collection.updateMany.mockResolvedValue({ count: 1 });
+
+    expect(await updateCollection("c1", { name: "New" })).toBe("updated");
+    expect(prisma.collection.updateMany).toHaveBeenCalledWith({
+      where: { id: "c1", userId: "user_1" },
+      data: { name: "New", description: null },
+    });
+  });
+
+  it("returns not-found when nothing matched", async () => {
+    prisma.collection.updateMany.mockResolvedValue({ count: 0 });
+
+    expect(await updateCollection("c9", { name: "New" })).toBe("not-found");
+  });
+
+  it("returns duplicate for a name the user already has", async () => {
+    prisma.collection.updateMany.mockRejectedValue(prismaError("P2002"));
+
+    expect(await updateCollection("c1", { name: "Taken" })).toBe("duplicate");
+  });
+
+  it("rethrows other errors", async () => {
+    prisma.collection.updateMany.mockRejectedValue(prismaError("P1001"));
+
+    await expect(updateCollection("c1", { name: "New" })).rejects.toThrow();
+  });
+});
+
+describe("deleteCollection", () => {
+  it("only deletes the signed-in user's collection", async () => {
+    prisma.collection.deleteMany.mockResolvedValue({ count: 1 });
+
+    expect(await deleteCollection("c1")).toBe(true);
+    expect(prisma.collection.deleteMany).toHaveBeenCalledWith({
+      where: { id: "c1", userId: "user_1" },
+    });
+  });
+
+  it("returns false when nothing matched", async () => {
+    prisma.collection.deleteMany.mockResolvedValue({ count: 0 });
+
+    expect(await deleteCollection("c9")).toBe(false);
   });
 });

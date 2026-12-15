@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { CollectionActions } from "@/components/collections/CollectionActions";
 import { ItemList } from "@/components/items/ItemList";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCollectionById } from "@/lib/db/collections";
@@ -15,12 +16,17 @@ async function CollectionItems({ params }: { params: PageProps<"/collections/[id
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-semibold">{collection.name}</h1>
-        {collection.description && <p className="text-muted-foreground">{collection.description}</p>}
-        <p className="text-muted-foreground">
-          {items.length} {items.length === 1 ? "item" : "items"}
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold">{collection.name}</h1>
+          {collection.description && (
+            <p className="text-muted-foreground">{collection.description}</p>
+          )}
+          <p className="text-muted-foreground">
+            {items.length} {items.length === 1 ? "item" : "items"}
+          </p>
+        </div>
+        <CollectionActions collection={collection} />
       </div>
       <ItemList items={items} emptyMessage="No items in this collection yet." />
     </>

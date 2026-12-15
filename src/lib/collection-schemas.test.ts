@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createCollectionSchema } from "@/lib/collection-schemas";
+import { createCollectionSchema, updateCollectionSchema } from "@/lib/collection-schemas";
 
 describe("createCollectionSchema", () => {
   it("trims the name and turns an empty description into undefined", () => {
@@ -26,5 +26,17 @@ describe("createCollectionSchema", () => {
     expect(
       createCollectionSchema.safeParse({ name: "a", description: "a".repeat(501) }).success,
     ).toBe(false);
+  });
+});
+
+describe("updateCollectionSchema", () => {
+  it("requires an id and reuses the collection rules", () => {
+    expect(updateCollectionSchema.safeParse({ id: "c1", name: " A " }).data).toEqual({
+      id: "c1",
+      name: "A",
+      description: undefined,
+    });
+    expect(updateCollectionSchema.safeParse({ id: "", name: "A" }).success).toBe(false);
+    expect(updateCollectionSchema.safeParse({ id: "c1", name: "" }).success).toBe(false);
   });
 });
