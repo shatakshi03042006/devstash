@@ -2,7 +2,9 @@ import { connection } from "next/server";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { getUserId } from "@/lib/db/current-user";
+import { DASHBOARD_RECENT_ITEMS_LIMIT, ITEMS_PER_PAGE } from "@/lib/constants";
 import { compareTypeKeys } from "@/lib/item-types";
+import { getTotalPages, type PageResult } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 
 export interface DashboardItem {
@@ -16,14 +18,18 @@ export interface DashboardItem {
   tags: string[];
 }
 
-async function findItems(where: Prisma.ItemWhereInput, limit?: number): Promise<DashboardItem[]> {
+async function findItems(
+  where: Prisma.ItemWhereInput,
+  { skip, take }: { skip?: number; take?: number } = {},
+): Promise<DashboardItem[]> {
   await connection();
   const userId = await getUserId();
 
   const items = await prisma.item.findMany({
     where: { ...where, userId },
     orderBy: { createdAt: "desc" },
-    take: limit,
+    skip,
+    take,
     select: {
       id: true,
       title: true,
@@ -47,16 +53,32 @@ export function getPinnedItems() {
   return findItems({ isPinned: true });
 }
 
-export function getItemsByType(typeKey: string) {
-  return findItems({ itemType: { key: typeKey } });
+// Fetches one page of items plus the total count, never the full list.
+async function findItemsPage(
+  where: Prisma.ItemWhereInput,
+  page: number,
+): Promise<PageResult<DashboardItem>> {
+  await connection();
+  const userId = await getUserId();
+
+  const [items, total] = await Promise.all([
+    findItems(where, { skip: (page - 1) * ITEMS_PER_PAGE, take: ITEMS_PER_PAGE }),
+    prisma.item.count({ where: { ...where, userId } }),
+  ]);
+
+  return { items, total, page, totalPages: getTotalPages(total, ITEMS_PER_PAGE) };
 }
 
-export function getItemsByCollection(collectionId: string) {
-  return findItems({ collections: { some: { collectionId } } });
+export function getItemsByType(typeKey: string, page = 1) {
+  return findItemsPage({ itemType: { key: typeKey } }, page);
 }
 
-export function getRecentItems(limit = 10) {
-  return findItems({}, limit);
+export function getItemsByCollection(collectionId: string, page = 1) {
+  return findItemsPage({ collections: { some: { collectionId } } }, page);
+}
+
+export function getRecentItems(limit = DASHBOARD_RECENT_ITEMS_LIMIT) {
+  return findItems({}, { take: limit });
 }
 
 export async function getItemStats() {

@@ -1,20 +1,31 @@
-# Current Feature
+# Current Feature: Pagination
 
-<!-- Feature name and short description -->
+Add pagination for items and collections listings with numbered page links.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
 <!-- Goals and requirements -->
 
+- Add pagination to `/items/[type]` and `/collections/[id]` pages
+- Pagination controls at the bottom with page numbers and prev/next links
+- Disable (grey out) prev/next when not available
+- Use constants: `ITEMS_PER_PAGE = 21`, `COLLECTIONS_PER_PAGE = 21`
+- Dashboard limits: `DASHBOARD_COLLECTIONS_LIMIT = 6`, `DASHBOARD_RECENT_ITEMS_LIMIT = 10`
+- Do not fetch all resources at once; only fetch the amount a page requires
+
 ## Notes 
 
 <!-- Any extra notes -->
+
+- Source spec: `context/features/pagination-spec.md`
+- Fetch with DB-level pagination (skip/take plus a count query) rather than slicing in memory
+- The `/collections` list page is not named in the spec, but `COLLECTIONS_PER_PAGE` suggests paginating it too
 
 ## History 
 

@@ -2,6 +2,8 @@ import { connection } from "next/server";
 
 import { Prisma } from "@/generated/prisma/client";
 import { getUserId } from "@/lib/db/current-user";
+import { COLLECTIONS_PER_PAGE, DASHBOARD_COLLECTIONS_LIMIT } from "@/lib/constants";
+import { getTotalPages, type PageResult } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 
 export interface DashboardCollection {
@@ -31,7 +33,7 @@ function rankTypeKeys(keys: string[], defaultKey?: string) {
 
 async function findCollections(
   where: Prisma.CollectionWhereInput,
-  limit?: number,
+  { skip, take }: { skip?: number; take?: number } = {},
 ): Promise<DashboardCollection[]> {
   await connection();
   const userId = await getUserId();
@@ -39,7 +41,8 @@ async function findCollections(
   const collections = await prisma.collection.findMany({
     where: { ...where, userId },
     orderBy: { createdAt: "desc" },
-    take: limit,
+    skip,
+    take,
     select: {
       id: true,
       name: true,
@@ -60,8 +63,21 @@ async function findCollections(
   }));
 }
 
+// Unpaginated; only for callers that need every collection (e.g. global search).
 export function getAllCollections() {
   return findCollections({});
+}
+
+export async function getCollectionsPage(page = 1): Promise<PageResult<DashboardCollection>> {
+  await connection();
+  const userId = await getUserId();
+
+  const [items, total] = await Promise.all([
+    findCollections({}, { skip: (page - 1) * COLLECTIONS_PER_PAGE, take: COLLECTIONS_PER_PAGE }),
+    prisma.collection.count({ where: { userId } }),
+  ]);
+
+  return { items, total, page, totalPages: getTotalPages(total, COLLECTIONS_PER_PAGE) };
 }
 
 export interface CollectionDetails {
@@ -82,14 +98,14 @@ export async function getCollectionById(id: string): Promise<CollectionDetails |
   });
 }
 
-export function getRecentCollections(limit = 6) {
-  return findCollections({}, limit);
+export function getRecentCollections(limit = DASHBOARD_COLLECTIONS_LIMIT) {
+  return findCollections({}, { take: limit });
 }
 
 export async function getSidebarCollections(recentLimit = 5) {
   const [favorites, recent] = await Promise.all([
     findCollections({ isFavorite: true }),
-    findCollections({ isFavorite: false }, recentLimit),
+    findCollections({ isFavorite: false }, { take: recentLimit }),
   ]);
 
   return { favorites, recent };

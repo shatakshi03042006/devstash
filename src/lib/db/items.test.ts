@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { prisma } = vi.hoisted(() => ({
   prisma: {
     itemType: { findFirst: vi.fn() },
-    item: { create: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
+    item: { count: vi.fn(), create: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
   },
 }));
 
@@ -88,12 +88,26 @@ describe("getItemsByCollection", () => {
       },
     ]);
 
-    const items = await getItemsByCollection("c1");
+    prisma.item.count.mockResolvedValue(50);
+
+    const { items, total, page, totalPages } = await getItemsByCollection("c1", 2);
 
     expect(prisma.item.findMany.mock.calls[0][0].where).toEqual({
       collections: { some: { collectionId: "c1" } },
       userId: "user_1",
     });
     expect(items[0]).toMatchObject({ id: "i1", typeKey: "note", tags: ["a"] });
+    expect({ total, page, totalPages }).toEqual({ total: 50, page: 2, totalPages: 3 });
+  });
+
+  it("only fetches the requested page", async () => {
+    prisma.item.findMany.mockResolvedValue([]);
+    prisma.item.count.mockResolvedValue(0);
+
+    await getItemsByCollection("c1", 3);
+
+    const args = prisma.item.findMany.mock.calls[0][0];
+    expect(args.skip).toBe(42);
+    expect(args.take).toBe(21);
   });
 });
