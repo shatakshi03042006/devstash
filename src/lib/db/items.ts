@@ -47,6 +47,10 @@ export function getPinnedItems() {
   return findItems({ isPinned: true });
 }
 
+export function getItemsByType(typeKey: string) {
+  return findItems({ itemType: { key: typeKey } });
+}
+
 export function getRecentItems(limit = 10) {
   return findItems({}, limit);
 }
@@ -80,4 +84,55 @@ export async function getSystemItemTypes() {
   return types
     .map(({ _count, ...type }) => ({ ...type, itemCount: _count.items }))
     .sort((a, b) => compareTypeKeys(a.key, b.key));
+}
+
+export interface NewItemData {
+  typeKey: string;
+  title: string;
+  description?: string;
+  content?: string;
+  language?: string;
+  url?: string;
+  tags: string[];
+}
+
+// Returns null when the type isn't a system type.
+export async function createItem(data: NewItemData) {
+  const userId = await getUserId();
+
+  const itemType = await prisma.itemType.findFirst({
+    where: { key: data.typeKey, isSystem: true },
+    select: { id: true },
+  });
+  if (!itemType) return null;
+
+  return prisma.item.create({
+    data: {
+      userId,
+      itemTypeId: itemType.id,
+      title: data.title,
+      description: data.description,
+      content: data.content,
+      language: data.language,
+      url: data.url,
+      contentKind: data.url ? "URL" : "TEXT",
+      tags: {
+        create: data.tags.map((name) => ({
+          tag: {
+            connectOrCreate: { where: { userId_name: { userId, name } }, create: { userId, name } },
+          },
+        })),
+      },
+    },
+    select: { id: true },
+  });
+}
+
+// Returns false when the item doesn't exist or belongs to someone else.
+export async function deleteItem(id: string) {
+  const userId = await getUserId();
+
+  // Tag and collection links are removed by cascade.
+  const { count } = await prisma.item.deleteMany({ where: { id, userId } });
+  return count > 0;
 }

@@ -28,3 +28,8 @@ export function compareTypeKeys(a: string, b: string) {
   const rank = (key: string) => (keys.includes(key) ? keys.indexOf(key) : keys.length);
   return rank(a) - rank(b);
 }
+
+// Routes use the plural of the key: /items/snippets.
+export function getTypeKeyFromSlug(slug: string) {
+  return Object.keys(TYPE_STYLES).find((key) => `${key}s` === slug);
+}
