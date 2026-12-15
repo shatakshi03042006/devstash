@@ -47,7 +47,7 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
   }, [state, onCreated]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="type">Type</Label>
         <Select

@@ -24,7 +24,7 @@ export function NewItemButton() {
         <Plus data-icon="inline-start" />
         New Item
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90svh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New item</DialogTitle>
           <DialogDescription>Save a snippet, prompt, command, note or link.</DialogDescription>
