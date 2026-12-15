@@ -1,27 +1,20 @@
-# Current Feature: Collections Pages
+# Current Feature
 
-Add a /collections page listing the user's collections and a /collections/[id] page showing the items in one collection.
+<!-- Feature name and short description -->
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
-- Create the `/collections` page that shows all of the user's collections using the existing collection cards
-- Create the `/collections/[id]` page that shows the items in that collection using the existing item cards
-- Return a 404 for a collection that doesn't exist or belongs to another user
-- Link "View all collections" in the sidebar to `/collections`
-- Link every collection card to its `/collections/[id]` page
-- Add unit tests for any new db functions
+<!-- Goals and requirements -->
 
 ## Notes 
 
-- Reuse the existing CollectionCard and ItemCard components and the `/items/[type]` page layout
-- Scope all queries to the signed-in user
-- Unfinished from the previous feature (branch `feature/add-items-to-collections`, uncommitted): the New Item collection picker is built; the Edit Item form and `updateItem` don't exist yet
+<!-- Any extra notes -->
 
 ## History 
 
@@ -50,3 +43,4 @@ In Progress
 - Code editor: Monaco editor for snippets and commands in the New Item dialog, with window dots, language label, copy button and fluid height up to 400px
 - Markdown editor: Write and Preview tabs with GitHub Flavored Markdown for notes and prompts in the New Item dialog, with copy button, themed preview and fluid height up to 400px
 - Collection create: New Collection button in the top bar with a name and description modal, `createCollection` server action scoped to the user, toasts and refresh of the sidebar, dashboard and profile stats
+- Collections pages: `/collections` list and `/collections/[id]` item view using the existing cards, collection cards and sidebar entries link to their pages, routes protected by the proxy
