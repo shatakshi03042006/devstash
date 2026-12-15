@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { prisma } = vi.hoisted(() => ({
-  prisma: { collection: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() } },
+  prisma: { collection: { count: vi.fn(), create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() } },
 }));
 
 vi.mock("next/server", () => ({ connection: vi.fn() }));
@@ -14,6 +14,7 @@ import {
   deleteCollection,
   getAllCollections,
   getCollectionById,
+  getCollectionsPage,
   updateCollection,
 } from "@/lib/db/collections";
 
@@ -120,5 +121,20 @@ describe("deleteCollection", () => {
     prisma.collection.deleteMany.mockResolvedValue({ count: 0 });
 
     expect(await deleteCollection("c9")).toBe(false);
+  });
+});
+
+describe("getCollectionsPage", () => {
+  it("fetches only the requested page and reports the totals", async () => {
+    prisma.collection.findMany.mockResolvedValue([]);
+    prisma.collection.count.mockResolvedValue(45);
+
+    const result = await getCollectionsPage(2);
+
+    const args = prisma.collection.findMany.mock.calls[0][0];
+    expect(args.skip).toBe(21);
+    expect(args.take).toBe(21);
+    expect(prisma.collection.count).toHaveBeenCalledWith({ where: { userId: "user_1" } });
+    expect(result).toMatchObject({ total: 45, page: 2, totalPages: 3 });
   });
 });
