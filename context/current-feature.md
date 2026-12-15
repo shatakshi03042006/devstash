@@ -1,20 +1,27 @@
-# Current Feature
+# Current Feature: Collections Pages
 
-<!-- Feature name and short description -->
+Add a /collections page listing the user's collections and a /collections/[id] page showing the items in one collection.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
-<!-- Goals and requirements -->
+- Create the `/collections` page that shows all of the user's collections using the existing collection cards
+- Create the `/collections/[id]` page that shows the items in that collection using the existing item cards
+- Return a 404 for a collection that doesn't exist or belongs to another user
+- Link "View all collections" in the sidebar to `/collections`
+- Link every collection card to its `/collections/[id]` page
+- Add unit tests for any new db functions
 
 ## Notes 
 
-<!-- Any extra notes -->
+- Reuse the existing CollectionCard and ItemCard components and the `/items/[type]` page layout
+- Scope all queries to the signed-in user
+- Unfinished from the previous feature (branch `feature/add-items-to-collections`, uncommitted): the New Item collection picker is built; the Edit Item form and `updateItem` don't exist yet
 
 ## History 
 

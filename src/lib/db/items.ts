@@ -51,6 +51,10 @@ export function getItemsByType(typeKey: string) {
   return findItems({ itemType: { key: typeKey } });
 }
 
+export function getItemsByCollection(collectionId: string) {
+  return findItems({ collections: { some: { collectionId } } });
+}
+
 export function getRecentItems(limit = 10) {
   return findItems({}, limit);
 }
