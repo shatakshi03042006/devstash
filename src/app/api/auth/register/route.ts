@@ -41,7 +41,9 @@ export async function POST(request: Request) {
 
   const body: unknown = await request.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
-  if (!parsed.success) return failure(parsed.error.issues[0].message, 400);
+  if (!parsed.success) {
+    return failure(body ? parsed.error.issues[0].message : "Send the sign-up details as JSON.", 400);
+  }
 
   const { name, email, password } = parsed.data;
 
