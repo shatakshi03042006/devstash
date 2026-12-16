@@ -10,6 +10,7 @@ import {
   updateItem as saveItem,
   type ItemDetail,
 } from "@/lib/db/items";
+import { isProUser } from "@/lib/db/subscriptions";
 import { CREATABLE_TYPE_KEYS, createItemSchema } from "@/lib/item-schemas";
 
 export interface CreateItemState {
@@ -68,18 +69,20 @@ export async function deleteItem(id: string): Promise<DeleteItemResult> {
 
 export interface GetItemResult {
   item?: ItemDetail;
+  // Whether the user can use the AI features, so the drawer can show or lock them.
+  isPro?: boolean;
   error?: string;
 }
 
 // Loads one item for the drawer. Scoped by the session user.
 export async function getItem(id: string): Promise<GetItemResult> {
-  await getUserId();
+  const userId = await getUserId();
 
   if (typeof id !== "string" || !id) return { error: "Item not found." };
 
   try {
-    const item = await getItemById(id);
-    return item ? { item } : { error: "Item not found." };
+    const [item, isPro] = await Promise.all([getItemById(id), isProUser(userId)]);
+    return item ? { item, isPro } : { error: "Item not found." };
   } catch (error) {
     console.error("Loading the item failed", error);
     return { error: "Something went wrong. Please try again." };

@@ -15,7 +15,7 @@ interface MarkdownEditorProps {
   label?: string;
 }
 
-function Preview({ value }: { value: string }) {
+export function Preview({ value }: { value: string }) {
   return (
     <div className={`markdown-preview ${PANEL} p-3`}>
       {value.trim() ? (
