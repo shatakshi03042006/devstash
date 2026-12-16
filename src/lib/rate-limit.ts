@@ -14,6 +14,7 @@ const LIMITS = {
   forgotPassword: { attempts: 3, window: "1 h" },
   resetPassword: { attempts: 5, window: "15 m" },
   resendVerification: { attempts: 3, window: "15 m" },
+  ai: { attempts: 20, window: "1 h" },
 } as const;
 
 export type RateLimitName = keyof typeof LIMITS;

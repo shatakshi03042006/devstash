@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { Loader2, Sparkles } from "lucide-react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { generateDescription } from "@/actions/ai";
 import { createItem, updateItem } from "@/actions/items";
 import { CodeEditor } from "@/components/items/CodeEditor";
 import { LanguageSelect } from "@/components/items/LanguageSelect";
@@ -44,10 +46,34 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
   const [state, action, pending] = useActionState(item ? updateItem.bind(null, item.id) : createItem, {});
   // Held here so it survives switching types and feeds the code editor.
   const [content, setContent] = useState(item?.content ?? "");
+  // Controlled so the AI button can read what is typed, saved or not.
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
+  const [url, setUrl] = useState(item?.url ?? "");
+  const [tags, setTags] = useState(item?.tags.join(", ") ?? "");
+  const [generating, startGenerating] = useTransition();
   // Until one is picked, the type decides: shell for commands, plain text for snippets.
   const [pickedLanguage, setLanguage] = useState<string | null>(item?.language ?? null);
   const isCode = HAS_LANGUAGE.includes(type);
   const language = pickedLanguage ?? getDefaultLanguage(type);
+
+  function handleGenerate() {
+    startGenerating(async () => {
+      const result = await generateDescription({
+        type,
+        title,
+        content: type === "link" ? "" : content,
+        language: isCode ? language : "",
+        url: type === "link" ? url : "",
+        tags,
+      });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setDescription(result.description ?? "");
+    });
+  }
 
   useEffect(() => {
     if (!state.success) return;
@@ -81,18 +107,54 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="title">Title</Label>
-        <Input id="title" name="title" required maxLength={200} autoComplete="off" defaultValue={item?.title} />
+        <Input
+          id="title"
+          name="title"
+          required
+          maxLength={200}
+          autoComplete="off"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" rows={2} maxLength={2000} defaultValue={item?.description ?? ""} />
+        <div className="flex items-center justify-between">
+          <Label htmlFor="description">Description</Label>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Generate description with AI"
+            title="Generate description with AI"
+            disabled={generating || !(title.trim() || (type === "link" ? url.trim() : content.trim()))}
+            onClick={handleGenerate}
+          >
+            {generating ? <Loader2 className="animate-spin" /> : <Sparkles />}
+          </Button>
+        </div>
+        <Textarea
+          id="description"
+          name="description"
+          rows={2}
+          maxLength={2000}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
       </div>
 
       {type === "link" ? (
         <div className="flex flex-col gap-2">
           <Label htmlFor="url">URL</Label>
-          <Input id="url" name="url" type="url" required placeholder="https://" defaultValue={item?.url ?? ""} />
+          <Input
+            id="url"
+            name="url"
+            type="url"
+            required
+            placeholder="https://"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+          />
         </div>
       ) : (
         <>
@@ -117,7 +179,8 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
           name="tags"
           placeholder="react, hooks (comma separated)"
           autoComplete="off"
-          defaultValue={item?.tags.join(", ")}
+          value={tags}
+          onChange={(event) => setTags(event.target.value)}
         />
       </div>
 

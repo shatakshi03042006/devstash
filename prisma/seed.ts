@@ -23,6 +23,20 @@ async function seedUser(tx: Tx) {
   return tx.user.upsert({ where: { email }, update: data, create: { email, ...data } });
 }
 
+// Gives the demo user an active Pro subscription so the AI features can be tried before billing exists.
+async function seedSubscription(tx: Tx, userId: string) {
+  await tx.subscription.deleteMany({ where: { userId } });
+  await tx.subscription.create({
+    data: {
+      userId,
+      stripeCustomerId: "demo",
+      status: "ACTIVE",
+      currentPeriodStart: new Date(),
+      currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    },
+  });
+}
+
 // Not an upsert: system types have a null userId, which a unique lookup can't match.
 async function seedTypes(tx: Tx) {
   const ids = new Map<string, string>();
@@ -81,6 +95,7 @@ async function main() {
       const user = await seedUser(tx);
       const typeIds = await seedTypes(tx);
       await seedCollections(tx, user.id, typeIds);
+      await seedSubscription(tx, user.id);
     },
     // A suspended Neon database can take several seconds to wake up.
     { maxWait: 20_000, timeout: 60_000 },
