@@ -6,6 +6,7 @@ import { resetPassword } from "@/actions/password-reset";
 import { FormField } from "@/components/auth/FormField";
 import { InvalidResetLink } from "@/components/auth/InvalidResetLink";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/Notice";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState(resetPassword, {});
@@ -23,9 +24,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
         autoComplete="new-password"
       />
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice variant="error">
           {state.error}
-        </p>
+        </Notice>
       )}
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Saving..." : "Set new password"}

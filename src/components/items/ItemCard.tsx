@@ -22,7 +22,7 @@ export function ItemCard({ item }: ItemCardProps) {
   const { border } = getTypeStyleByKey(item.typeKey);
 
   return (
-    <Card className={cn("border-l-2", border)}>
+    <Card className={cn("border-l-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent/30 hover:shadow-lg hover:shadow-black/30", border)}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ItemDrawer id={item.id} title={item.title} typeKey={item.typeKey} />

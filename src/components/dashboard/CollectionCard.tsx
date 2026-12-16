@@ -22,12 +22,12 @@ export function CollectionCard({ collection }: CollectionCardProps) {
   return (
     <Card
       className={cn(
-        "relative border-l-2 transition-colors focus-within:ring-2 hover:bg-muted/50",
+        "relative border-l-2 transition-all duration-200 focus-within:ring-2 hover:-translate-y-0.5 hover:bg-accent/30 hover:shadow-lg hover:shadow-black/30",
         getTypeStyleByKey(collection.typeKeys[0] ?? "file").border,
       )}
     >
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
           {/* The link's ::after covers the whole card, so a click anywhere else opens the
               collection. The menu sits above it (z-10) and doesn't navigate. */}
           <Link
@@ -47,10 +47,14 @@ export function CollectionCard({ collection }: CollectionCardProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="text-muted-foreground">{collection.description}</p>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {collection.typeKeys.map((key) => {
             const { icon: Icon, text } = getTypeStyleByKey(key);
-            return <Icon key={key} className={cn("size-4", text)} />;
+            return (
+              <span key={key} className={cn("grid size-7 place-items-center rounded-md bg-current/15", text)}>
+                <Icon className="size-3.5" />
+              </span>
+            );
           })}
         </div>
       </CardContent>

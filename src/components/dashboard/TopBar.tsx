@@ -18,7 +18,7 @@ function SearchFallback() {
 
 export function TopBar() {
   return (
-    <header className="flex h-14 shrink-0 items-center border-b">
+    <header className="flex h-14 shrink-0 items-center border-b bg-background/60 backdrop-blur-md">
       <SidebarTrigger className="mx-3" />
       <div className="flex flex-1 items-center justify-between gap-3 pr-4">
         <Suspense fallback={<SearchFallback />}>

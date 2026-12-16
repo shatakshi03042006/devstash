@@ -1,14 +1,33 @@
+import { Layers, type LucideIcon } from "lucide-react";
+
 import { ItemCard } from "@/components/items/ItemCard";
+import { EmptyState } from "@/components/shared/EmptyState";
 import type { DashboardItem } from "@/lib/db/items";
 
 interface ItemListProps {
   items: DashboardItem[];
-  emptyMessage: string;
+  emptyTitle: string;
+  emptyDescription?: string;
+  emptyIcon?: LucideIcon;
+  emptyIconClassName?: string;
 }
 
-export function ItemList({ items, emptyMessage }: ItemListProps) {
+export function ItemList({
+  items,
+  emptyTitle,
+  emptyDescription,
+  emptyIcon = Layers,
+  emptyIconClassName,
+}: ItemListProps) {
   if (items.length === 0) {
-    return <p className="text-muted-foreground">{emptyMessage}</p>;
+    return (
+      <EmptyState
+        icon={emptyIcon}
+        iconClassName={emptyIconClassName}
+        title={emptyTitle}
+        description={emptyDescription}
+      />
+    );
   }
 
   return (

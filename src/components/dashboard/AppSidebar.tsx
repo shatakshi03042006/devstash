@@ -16,11 +16,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function AppSidebar() {
   return (
     <Sidebar>
-      <SidebarHeader className="h-14 flex-row items-center border-b px-4">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-purple-600 text-white">
+      <SidebarHeader className="h-14 flex-row items-center gap-2.5 border-b px-4">
+        <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/30">
           <Layers className="size-4" />
         </div>
-        <span className="font-semibold">DevStash</span>
+        <span className="text-base font-bold tracking-tight">DevStash</span>
       </SidebarHeader>
       <SidebarContent>
         <Suspense fallback={<Skeleton className="m-2 h-56" />}>

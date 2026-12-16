@@ -1,4 +1,5 @@
 import { ResendVerificationForm } from "@/components/auth/ResendVerificationForm";
+import { Notice } from "@/components/shared/Notice";
 import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 
 interface VerificationNoticeProps {
@@ -23,9 +24,9 @@ export function VerificationNotice({ registered, verification }: VerificationNot
 
   if (SUCCESS[status]) {
     return (
-      <p role="status" className="text-sm text-emerald-500">
+      <Notice variant="success">
         {SUCCESS[status]}
-      </p>
+      </Notice>
     );
   }
 
@@ -33,9 +34,9 @@ export function VerificationNotice({ registered, verification }: VerificationNot
 
   return (
     <>
-      <p role="alert" className="text-sm text-destructive">
+      <Notice variant="error">
         {PROBLEMS[status]}
-      </p>
+      </Notice>
       {isEmailVerificationEnabled() && <ResendVerificationForm />}
     </>
   );

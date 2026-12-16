@@ -1,3 +1,4 @@
+import { FolderOpen } from "lucide-react";
 import Link from "next/link";
 
 import { CollectionCard } from "@/components/dashboard/CollectionCard";
@@ -9,8 +10,11 @@ export async function RecentCollections() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Collections</h2>
-        <Link href="/collections" className="text-sm text-muted-foreground hover:text-foreground">
+        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+          <FolderOpen className="size-4 text-violet-400" />
+          Collections
+        </h2>
+        <Link href="/collections" className="text-sm font-medium text-blue-400 hover:text-blue-300 hover:underline underline-offset-4">
           View all
         </Link>
       </div>
