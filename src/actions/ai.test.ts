@@ -19,7 +19,7 @@ vi.mock("@/lib/openai", () => ({
   getOpenAI: () => ({ responses: { create } }),
 }));
 
-import { explainCode, generateDescription } from "@/actions/ai";
+import { explainCode, generateAutoTags, generateDescription } from "@/actions/ai";
 
 const input = { type: "snippet", title: "Hook", content: "code" };
 
@@ -143,5 +143,50 @@ describe("explainCode", () => {
     create.mockRejectedValue(new Error("secret"));
 
     expect(await explainCode("item_1")).toEqual({ error: "AI is busy. Please try again." });
+  });
+});
+
+describe("generateAutoTags", () => {
+  it("rejects input with nothing to tag", async () => {
+    expect(await generateAutoTags({ type: "note" })).toEqual({ error: "Add a title, content or URL first." });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("is Pro only, checked before the rate limit and the model", async () => {
+    isPro.mockResolvedValue(false);
+
+    expect(await generateAutoTags(input)).toEqual({ error: "AI features are part of Pro." });
+    expect(limit).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("reports the rate limit", async () => {
+    limit.mockResolvedValue({ success: false, remaining: 0, reset: Date.now() + 300_000 });
+
+    expect(await generateAutoTags(input)).toEqual({
+      error: "Too many attempts. Please try again in 5 minutes.",
+    });
+  });
+
+  it("returns normalized tags that the item doesn't have yet", async () => {
+    create.mockResolvedValue({ output_text: '{"tags":["React","Hooks","debounce"]}' });
+
+    expect(await generateAutoTags({ ...input, tags: "hooks" })).toEqual({ tags: ["react", "debounce"] });
+    expect(limit).toHaveBeenCalledWith("ai", "user_1");
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.stringContaining("Existing tags: hooks") }),
+    );
+  });
+
+  it("reports when there is nothing new to suggest", async () => {
+    create.mockResolvedValue({ output_text: "[]" });
+
+    expect(await generateAutoTags(input)).toEqual({ error: "No new tags to suggest for this item." });
+  });
+
+  it("hides provider errors", async () => {
+    create.mockRejectedValue(new Error("secret"));
+
+    expect(await generateAutoTags(input)).toEqual({ error: "AI is busy. Please try again." });
   });
 });

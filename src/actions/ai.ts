@@ -16,6 +16,7 @@ import {
   descriptionInputSchema,
   parseDescription,
 } from "@/lib/ai/description";
+import { buildTagPrompt, parseTags, splitTags, TAG_INSTRUCTIONS, tagInputSchema } from "@/lib/ai/tags";
 import { AI_MODEL } from "@/lib/openai";
 
 export interface GenerateDescriptionResult {
@@ -88,6 +89,41 @@ export async function explainCode(itemId: unknown): Promise<ExplainCodeResult> {
     return { explanation };
   } catch (error) {
     console.error("Explaining the code failed", error);
+    return { error: "AI is busy. Please try again." };
+  }
+}
+
+export interface GenerateAutoTagsResult {
+  tags?: string[];
+  error?: string;
+}
+
+// Suggests tags for the form's current, possibly unsaved, values. Nothing is saved here:
+// the user accepts or rejects each suggestion in the form.
+export async function generateAutoTags(input: unknown): Promise<GenerateAutoTagsResult> {
+  const userId = await getUserId();
+
+  const parsed = tagInputSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    const access = await checkAiAccess(userId);
+    if ("error" in access) return access;
+
+    const response = await access.client.responses.create({
+      model: AI_MODEL,
+      instructions: TAG_INSTRUCTIONS,
+      input: buildTagPrompt(parsed.data),
+      text: { format: { type: "json_object" } },
+      reasoning: { effort: "low" },
+      max_output_tokens: 600,
+    });
+
+    const tags = parseTags(response.output_text, splitTags(parsed.data.tags));
+    if (tags.length === 0) return { error: "No new tags to suggest for this item." };
+    return { tags };
+  } catch (error) {
+    console.error("Suggesting tags failed", error);
     return { error: "AI is busy. Please try again." };
   }
 }
