@@ -10,6 +10,7 @@ const { insertItem, removeItem, findItem, saveItem, revalidatePath } = vi.hoiste
 
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("@/lib/db/current-user", () => ({ getUserId: vi.fn().mockResolvedValue("user_1") }));
+vi.mock("@/lib/db/subscriptions", () => ({ isProUser: vi.fn().mockResolvedValue(true) }));
 vi.mock("@/lib/db/items", () => ({
   createItem: insertItem,
   deleteItem: removeItem,
@@ -103,7 +104,7 @@ describe("getItem", () => {
   it("returns the item", async () => {
     findItem.mockResolvedValue({ id: "item_1" });
 
-    expect(await getItem("item_1")).toEqual({ item: { id: "item_1" } });
+    expect(await getItem("item_1")).toEqual({ item: { id: "item_1" }, isPro: true });
   });
 
   it("reports a missing or foreign item", async () => {

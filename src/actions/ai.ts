@@ -1,15 +1,22 @@
 "use server";
 
 import { getUserId } from "@/lib/db/current-user";
-import { isProUser } from "@/lib/db/subscriptions";
+import { getItemById } from "@/lib/db/items";
+import { checkAiAccess } from "@/lib/ai/access";
+import {
+  buildExplainPrompt,
+  cleanExplanation,
+  EXPLAIN_INSTRUCTIONS,
+  EXPLAIN_TYPES,
+  explainInputSchema,
+} from "@/lib/ai/explain";
 import {
   buildDescriptionPrompt,
   DESCRIPTION_INSTRUCTIONS,
   descriptionInputSchema,
   parseDescription,
 } from "@/lib/ai/description";
-import { AI_MODEL, getOpenAI } from "@/lib/openai";
-import { rateLimit, tooManyAttemptsMessage } from "@/lib/rate-limit";
+import { AI_MODEL } from "@/lib/openai";
 
 export interface GenerateDescriptionResult {
   description?: string;
@@ -25,15 +32,10 @@ export async function generateDescription(input: unknown): Promise<GenerateDescr
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   try {
-    if (!(await isProUser(userId))) return { error: "AI features are part of Pro." };
+    const access = await checkAiAccess(userId);
+    if ("error" in access) return access;
 
-    const limit = await rateLimit("ai", userId);
-    if (!limit.success) return { error: tooManyAttemptsMessage(limit.reset) };
-
-    const client = getOpenAI();
-    if (!client) return { error: "AI isn't available right now." };
-
-    const response = await client.responses.create({
+    const response = await access.client.responses.create({
       model: AI_MODEL,
       instructions: DESCRIPTION_INSTRUCTIONS,
       input: buildDescriptionPrompt(parsed.data),
@@ -47,6 +49,45 @@ export async function generateDescription(input: unknown): Promise<GenerateDescr
     return { description };
   } catch (error) {
     console.error("Generating the description failed", error);
+    return { error: "AI is busy. Please try again." };
+  }
+}
+
+export interface ExplainCodeResult {
+  explanation?: string;
+  error?: string;
+}
+
+// Explains a saved snippet or command. Loads it by id, scoped to the session user.
+export async function explainCode(itemId: unknown): Promise<ExplainCodeResult> {
+  const userId = await getUserId();
+
+  const parsed = explainInputSchema.safeParse(itemId);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    const item = await getItemById(parsed.data);
+    if (!item) return { error: "Item not found." };
+    if (!EXPLAIN_TYPES.includes(item.typeKey) || !item.content) {
+      return { error: "Only snippets and commands can be explained." };
+    }
+
+    const access = await checkAiAccess(userId);
+    if ("error" in access) return access;
+
+    const response = await access.client.responses.create({
+      model: AI_MODEL,
+      instructions: EXPLAIN_INSTRUCTIONS,
+      input: buildExplainPrompt({ ...item, content: item.content }),
+      reasoning: { effort: "low" },
+      max_output_tokens: 1500,
+    });
+
+    const explanation = cleanExplanation(response.output_text);
+    if (!explanation) return { error: "Couldn't generate an explanation. Please try again." };
+    return { explanation };
+  } catch (error) {
+    console.error("Explaining the code failed", error);
     return { error: "AI is busy. Please try again." };
   }
 }

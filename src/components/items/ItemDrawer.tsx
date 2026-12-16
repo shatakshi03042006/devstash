@@ -3,6 +3,7 @@
 import { Pencil } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { explainCode } from "@/actions/ai";
 import { getItem } from "@/actions/items";
 import { CodeEditor } from "@/components/items/CodeEditor";
 import { ItemForm } from "@/components/items/ItemForm";
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 const CODE_TYPES = ["snippet", "command"];
 
-function ItemView({ item }: { item: ItemDetail }) {
+function ItemView({ item, isPro }: { item: ItemDetail; isPro: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {item.description && <p className="text-muted-foreground">{item.description}</p>}
@@ -39,7 +40,11 @@ function ItemView({ item }: { item: ItemDetail }) {
       )}
       {item.content !== null &&
         (CODE_TYPES.includes(item.typeKey) ? (
-          <CodeEditor value={item.content} language={item.language ?? ""} />
+          <CodeEditor
+            value={item.content}
+            language={item.language ?? ""}
+            explain={{ isPro, run: () => explainCode(item.id) }}
+          />
         ) : (
           <MarkdownEditor value={item.content} />
         ))}
@@ -67,12 +72,14 @@ export function ItemDrawer({ id, title, typeKey }: ItemDrawerProps) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [item, setItem] = useState<ItemDetail | null>(null);
+  const [isPro, setIsPro] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { icon: Icon, text } = getTypeStyleByKey(typeKey);
 
   const load = useCallback(async () => {
     const result = await getItem(id);
     setItem(result.item ?? null);
+    setIsPro(result.isPro ?? false);
     setError(result.error ?? null);
   }, [id]);
 
@@ -127,7 +134,7 @@ export function ItemDrawer({ id, title, typeKey }: ItemDrawerProps) {
                   Edit
                 </Button>
               </div>
-              <ItemView item={item} />
+              <ItemView item={item} isPro={isPro} />
             </div>
           )}
         </div>
