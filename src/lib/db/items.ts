@@ -162,3 +162,75 @@ export async function deleteItem(id: string) {
   const { count } = await prisma.item.deleteMany({ where: { id, userId } });
   return count > 0;
 }
+
+export interface ItemDetail {
+  id: string;
+  title: string;
+  description: string | null;
+  content: string | null;
+  language: string | null;
+  url: string | null;
+  isFavorite: boolean;
+  isPinned: boolean;
+  createdAt: Date;
+  typeKey: string;
+  tags: string[];
+}
+
+// Returns null when the item doesn't exist or belongs to someone else.
+export async function getItemById(id: string): Promise<ItemDetail | null> {
+  await connection();
+  const userId = await getUserId();
+
+  const item = await prisma.item.findFirst({
+    where: { id, userId },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      content: true,
+      language: true,
+      url: true,
+      isFavorite: true,
+      isPinned: true,
+      createdAt: true,
+      itemType: { select: { key: true } },
+      tags: { select: { tag: { select: { name: true } } }, orderBy: { tag: { name: "asc" } } },
+    },
+  });
+  if (!item) return null;
+
+  const { itemType, tags, ...rest } = item;
+  return { ...rest, typeKey: itemType.key, tags: tags.map(({ tag }) => tag.name) };
+}
+
+export type UpdateItemData = Omit<NewItemData, "typeKey">;
+
+// Returns false when the item doesn't exist or belongs to someone else.
+// The type never changes here, and the tags are replaced by the given list.
+export async function updateItem(id: string, data: UpdateItemData) {
+  const userId = await getUserId();
+
+  const existing = await prisma.item.findFirst({ where: { id, userId }, select: { id: true } });
+  if (!existing) return false;
+
+  await prisma.item.update({
+    where: { id },
+    data: {
+      title: data.title,
+      description: data.description ?? null,
+      content: data.content ?? null,
+      language: data.language ?? null,
+      url: data.url ?? null,
+      tags: {
+        deleteMany: {},
+        create: data.tags.map((name) => ({
+          tag: {
+            connectOrCreate: { where: { userId_name: { userId, name } }, create: { userId, name } },
+          },
+        })),
+      },
+    },
+  });
+  return true;
+}

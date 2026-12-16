@@ -3,8 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { createItem } from "@/actions/items";
+import { createItem, updateItem } from "@/actions/items";
 import { CodeEditor } from "@/components/items/CodeEditor";
+import { LanguageSelect } from "@/components/items/LanguageSelect";
 import { MarkdownEditor } from "@/components/items/MarkdownEditor";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
@@ -18,6 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { getDefaultLanguage } from "@/lib/code-language";
+import type { ItemDetail } from "@/lib/db/items";
 import { CREATABLE_TYPE_KEYS, type CreatableTypeKey } from "@/lib/item-schemas";
 
 const TYPE_OPTIONS = CREATABLE_TYPE_KEYS.map((key) => ({
@@ -27,24 +30,30 @@ const TYPE_OPTIONS = CREATABLE_TYPE_KEYS.map((key) => ({
 
 const HAS_LANGUAGE: CreatableTypeKey[] = ["snippet", "command"];
 
-interface NewItemFormProps {
+interface ItemFormProps {
   defaultType?: CreatableTypeKey;
-  onCreated: () => void;
+  // When given, the form edits this item and its type can't change.
+  item?: ItemDetail;
+  onSaved: () => void;
 }
 
-export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormProps) {
-  const [type, setType] = useState<CreatableTypeKey>(defaultType);
-  const [state, action, pending] = useActionState(createItem, {});
+// Creates a new item, or edits `item` when one is given.
+export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormProps) {
+  const editing = Boolean(item);
+  const [type, setType] = useState<CreatableTypeKey>((item?.typeKey as CreatableTypeKey) ?? defaultType);
+  const [state, action, pending] = useActionState(item ? updateItem.bind(null, item.id) : createItem, {});
   // Held here so it survives switching types and feeds the code editor.
-  const [content, setContent] = useState("");
-  const [language, setLanguage] = useState("");
+  const [content, setContent] = useState(item?.content ?? "");
+  // Until one is picked, the type decides: shell for commands, plain text for snippets.
+  const [pickedLanguage, setLanguage] = useState<string | null>(item?.language ?? null);
   const isCode = HAS_LANGUAGE.includes(type);
+  const language = pickedLanguage ?? getDefaultLanguage(type);
 
   useEffect(() => {
     if (!state.success) return;
-    toast.success("Item created");
-    onCreated();
-  }, [state, onCreated]);
+    toast.success(editing ? "Item saved" : "Item created");
+    onSaved();
+  }, [state, onSaved, editing]);
 
   return (
     <form action={action} className="flex min-w-0 flex-col gap-4">
@@ -53,6 +62,7 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
         <Select
           name="type"
           value={type}
+          disabled={editing}
           items={TYPE_OPTIONS}
           onValueChange={(value) => value && setType(value as CreatableTypeKey)}
         >
@@ -71,56 +81,44 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="title">Title</Label>
-        <Input id="title" name="title" required maxLength={200} autoComplete="off" />
+        <Input id="title" name="title" required maxLength={200} autoComplete="off" defaultValue={item?.title} />
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="description">Description</Label>
-        <Textarea id="description" name="description" rows={2} maxLength={2000} />
+        <Textarea id="description" name="description" rows={2} maxLength={2000} defaultValue={item?.description ?? ""} />
       </div>
 
       {type === "link" ? (
         <div className="flex flex-col gap-2">
           <Label htmlFor="url">URL</Label>
-          <Input id="url" name="url" type="url" required placeholder="https://" />
+          <Input id="url" name="url" type="url" required placeholder="https://" defaultValue={item?.url ?? ""} />
         </div>
       ) : (
         <>
+          {isCode && <LanguageSelect value={language} onChange={setLanguage} />}
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-sm font-medium">Content</span>
             {isCode ? (
-              <CodeEditor
-                value={content}
-                language={language || (type === "command" ? "bash" : "")}
-                onChange={setContent}
-                label="Content"
-              />
+              <CodeEditor value={content} language={language} onChange={setContent} label="Content" />
             ) : (
               <MarkdownEditor value={content} onChange={setContent} label="Content" />
             )}
             {/* The editors aren't form fields, so the text is posted from here. */}
             <input type="hidden" name="content" value={content} />
           </div>
-          {isCode && (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="language">Language</Label>
-              <Input
-                id="language"
-                name="language"
-                maxLength={50}
-                placeholder={type === "command" ? "bash" : "typescript"}
-                autoComplete="off"
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-              />
-            </div>
-          )}
         </>
       )}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="tags">Tags</Label>
-        <Input id="tags" name="tags" placeholder="react, hooks (comma separated)" autoComplete="off" />
+        <Input
+          id="tags"
+          name="tags"
+          placeholder="react, hooks (comma separated)"
+          autoComplete="off"
+          defaultValue={item?.tags.join(", ")}
+        />
       </div>
 
       {state.error && (
@@ -132,7 +130,7 @@ export function NewItemForm({ defaultType = "snippet", onCreated }: NewItemFormP
       <DialogFooter>
         {/* The hidden content input can't be `required`, so block empty content here. */}
         <Button type="submit" disabled={pending || (type !== "link" && !content.trim())}>
-          {pending ? "Creating..." : "Create item"}
+          {editing ? (pending ? "Saving..." : "Save changes") : pending ? "Creating..." : "Create item"}
         </Button>
       </DialogFooter>
     </form>

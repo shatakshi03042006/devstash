@@ -3,8 +3,14 @@
 import { revalidatePath } from "next/cache";
 
 import { getUserId } from "@/lib/db/current-user";
-import { createItem as insertItem, deleteItem as removeItem } from "@/lib/db/items";
-import { createItemSchema } from "@/lib/item-schemas";
+import {
+  createItem as insertItem,
+  deleteItem as removeItem,
+  getItemById,
+  updateItem as saveItem,
+  type ItemDetail,
+} from "@/lib/db/items";
+import { CREATABLE_TYPE_KEYS, createItemSchema } from "@/lib/item-schemas";
 
 export interface CreateItemState {
   error?: string;
@@ -57,5 +63,59 @@ export async function deleteItem(id: string): Promise<DeleteItemResult> {
 
   revalidatePath("/dashboard");
   revalidatePath("/items", "layout");
+  return { success: true };
+}
+
+export interface GetItemResult {
+  item?: ItemDetail;
+  error?: string;
+}
+
+// Loads one item for the drawer. Scoped by the session user.
+export async function getItem(id: string): Promise<GetItemResult> {
+  await getUserId();
+
+  if (typeof id !== "string" || !id) return { error: "Item not found." };
+
+  try {
+    const item = await getItemById(id);
+    return item ? { item } : { error: "Item not found." };
+  } catch (error) {
+    console.error("Loading the item failed", error);
+    return { error: "Something went wrong. Please try again." };
+  }
+}
+
+export async function updateItem(
+  id: string,
+  _state: CreateItemState,
+  formData: FormData,
+): Promise<CreateItemState> {
+  await getUserId();
+
+  if (typeof id !== "string" || !id) return { error: "Item not found." };
+
+  try {
+    const existing = await getItemById(id);
+    if (!existing) return { error: "Item not found." };
+    if (!(CREATABLE_TYPE_KEYS as readonly string[]).includes(existing.typeKey)) {
+      return { error: "This type of item can't be edited yet." };
+    }
+
+    // The type comes from the stored item, never from the form.
+    const parsed = createItemSchema.safeParse({ ...Object.fromEntries(formData), type: existing.typeKey });
+    if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+    const { type, ...fields } = parsed.data;
+    void type;
+    if (!(await saveItem(id, fields))) return { error: "Item not found." };
+  } catch (error) {
+    console.error("Updating the item failed", error);
+    return { error: "Something went wrong. Please try again." };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/items", "layout");
+  revalidatePath("/collections", "layout");
   return { success: true };
 }
