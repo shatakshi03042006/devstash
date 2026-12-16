@@ -52,3 +52,4 @@ Not Started
 - Homepage: real marketing homepage at `/` built from the mockup, with hero chaos field and dashboard preview, features, AI, pricing toggle, CTA and footer in src/components/homepage/, content and helpers in src/lib/homepage.ts, public route
 - Language dropdown and item drawer: language select above the code editor in the New Item dialog, item drawer opened from the card title with view and edit modes, `getItem` and `updateItem` server actions scoped to the user, shared `ItemForm` for create and edit
 - AI integration plan: docs/ai-integration-plan.md for Pro tagging, summaries, code explanation and prompt optimization
+- AI description generator: Sparkles button by the Description field in the New Item dialog and drawer edit form, `generateDescription` server action using the OpenAI Responses API with Pro gating from the Subscription model, 20/hour rate limit, input truncation and tests, demo user seeded as Pro
