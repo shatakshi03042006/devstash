@@ -1,50 +1,20 @@
-# Current Feature: Homepage
+# Current Feature
 
-Replace the placeholder at `/` (`src/app/page.tsx`) with the real marketing homepage, built from the mockup in `prototypes/homepage/`.
+<!-- Feature name and short description -->
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-In Progress
+Not Started
 
 ## Goals 
 
-- Recreate every mockup section: navigation, hero (text, chaos icons, arrow, dashboard preview), features, AI, pricing, CTA and footer
-- Match the mockup's final tweaks:
-  - Larger chaos icons that react to the cursor more gently
-  - Hero dashboard preview section labels ("Pinned", "Recent") plus a search bar
-  - Lighter background on the features section
-  - Snippet blue (`#3b82f6`) for buttons and gradient text instead of purple
-- `/` is public and stays outside the proxy matcher
-- Buttons and links go to real routes:
-  - Nav "Sign In" → `/sign-in`
-  - Nav "Get Started", hero "Get Started Free", CTA button, Free plan button, Pro plan button → `/register`
-  - Hero "See Features", nav "Features" → `#features`
-  - Nav "Pricing" → `#pricing`
-  - Footer logo → `/`
-- Footer links only to existing pages (leave out Changelog, About, Blog, Contact, Privacy, Terms)
-- Copyright year computed on the server
-- Responsive and accessible: stacked hero below 900px with arrow rotated 90°, single-column grids, `prefers-reduced-motion` respected, content visible without JavaScript
-- Page metadata (title, description) in `src/app/page.tsx`
-- Tests only for pure logic (pricing plan data, helper functions)
+<!-- Goals and requirements -->
 
 ## Notes 
 
-- Tailwind v4 and shadcn/ui: use `Button` (with `render={<Link />}` for links) and `Card`; no custom stylesheet, no `tailwind.config`
-- Server components by default; `"use client"` only for:
-  - `Navbar` scroll opacity (client, or a small `ScrollOpacity` wrapper around a server-rendered nav)
-  - `ChaosField`: `requestAnimationFrame` loop, wall bounce, cursor repel; clean up frame and listeners on unmount
-  - `PricingToggle`: monthly/yearly state
-  - `FadeIn`: `IntersectionObserver` wrapper used by every section
-- Static content lives in plain data arrays in one file (e.g. `src/lib/homepage.ts`): features, plans, footer links, chaos icons
-- Reuse existing item type colors instead of repeating hex values
-- Shared pieces: `SectionHeading`, `CheckList`, `Logo`
-- Files in `src/components/homepage/`, one PascalCase component per file
-- Chaos icons are inline SVG components, not real brand logos
-- Signed-in users stay on the marketing page for now (redirect to `/dashboard` can be added separately)
-- `prototypes/homepage/` stays as the design reference and isn't served by the app
-- Spec: `context/features/homepage-spec.md`
+<!-- Any extra notes -->
 
 ## History 
 
@@ -79,3 +49,4 @@ In Progress
 - Pagination: numbered page links with disabled prev/next on `/items/[type]`, `/collections/[id]` and `/collections`, skip/take plus count queries (21 per page), pagination and dashboard limit constants in src/lib/constants.ts
 - Settings page: protected `/settings` page linked from the sidebar user dropdown, change password and delete account moved there from `/profile`
 - Homepage mockup: static marketing homepage prototype in prototypes/homepage/ with a chaos-to-order animated hero, features, AI, pricing with yearly toggle, CTA and footer sections, responsive
+- Homepage: real marketing homepage at `/` built from the mockup, with hero chaos field and dashboard preview, features, AI, pricing toggle, CTA and footer in src/components/homepage/, content and helpers in src/lib/homepage.ts, public route
