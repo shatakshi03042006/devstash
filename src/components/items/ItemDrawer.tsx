@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Notice } from "@/components/shared/Notice";
 import type { ItemDetail } from "@/lib/db/items";
 import { getTypeStyleByKey } from "@/lib/item-types";
 import { cn } from "@/lib/utils";
@@ -118,9 +119,9 @@ export function ItemDrawer({ id, title, typeKey }: ItemDrawerProps) {
         </SheetHeader>
         <div className="min-w-0 p-4 pt-0">
           {error && (
-            <p role="alert" className="text-sm text-destructive">
+            <Notice variant="error">
               {error}
-            </p>
+            </Notice>
           )}
           {!item && !error && <p className="text-muted-foreground">Loading...</p>}
           {item && editing && (

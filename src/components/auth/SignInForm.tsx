@@ -7,6 +7,7 @@ import { signInWithCredentials } from "@/actions/auth";
 import { FormField } from "@/components/auth/FormField";
 import { ResendVerificationForm } from "@/components/auth/ResendVerificationForm";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/Notice";
 
 interface SignInFormProps {
   callbackUrl?: string;
@@ -34,9 +35,9 @@ export function SignInForm({ callbackUrl }: SignInFormProps) {
           Forgot password?
         </Link>
         {state.error && (
-          <p role="alert" className="text-sm text-destructive">
+          <Notice variant="error">
             {state.error}
-          </p>
+          </Notice>
         )}
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Signing in..." : "Sign in"}

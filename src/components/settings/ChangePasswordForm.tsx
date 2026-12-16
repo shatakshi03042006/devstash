@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { changePassword } from "@/actions/profile";
 import { FormField } from "@/components/auth/FormField";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/Notice";
 
 export function ChangePasswordForm() {
   const [state, action, pending] = useActionState(changePassword, {});
@@ -25,14 +26,14 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
       />
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice variant="error">
           {state.error}
-        </p>
+        </Notice>
       )}
       {state.success && (
-        <p role="status" className="text-sm text-emerald-500">
+        <Notice variant="success">
           Password changed.
-        </p>
+        </Notice>
       )}
       <Button type="submit" disabled={pending} className="self-start">
         {pending ? "Saving..." : "Change password"}

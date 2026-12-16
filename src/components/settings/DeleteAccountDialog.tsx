@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/Notice";
 
 export function DeleteAccountDialog() {
   const [error, setError] = useState<string>();
@@ -42,9 +43,9 @@ export function DeleteAccountDialog() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <Notice variant="error">
             {error}
-          </p>
+          </Notice>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>

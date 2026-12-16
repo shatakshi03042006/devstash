@@ -20,10 +20,10 @@ export function ItemRow({ item }: ItemRowProps) {
   const { icon: Icon, text, border } = getTypeStyleByKey(item.typeKey);
 
   return (
-    <Card className={cn("border-l-2", border)}>
+    <Card className={cn("border-l-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent/30 hover:shadow-lg hover:shadow-black/30", border)}>
       <CardContent className="flex items-start gap-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-          <Icon className={cn("size-4", text)} />
+        <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg bg-current/15", text)}>
+          <Icon className="size-4" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">

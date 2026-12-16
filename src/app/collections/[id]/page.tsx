@@ -1,7 +1,9 @@
+import { FolderOpen } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { CollectionActions } from "@/components/collections/CollectionActions";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Pagination } from "@/components/shared/Pagination";
 import { ItemList } from "@/components/items/ItemList";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,19 +28,21 @@ async function CollectionItems({ params, searchParams }: CollectionItemsProps) {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold">{collection.name}</h1>
-          {collection.description && (
-            <p className="text-muted-foreground">{collection.description}</p>
-          )}
-          <p className="text-muted-foreground">
-            {total} {total === 1 ? "item" : "items"}
-          </p>
-        </div>
+      <PageHeader
+        title={collection.name}
+        description={[collection.description, `${total} ${total === 1 ? "item" : "items"}`].filter(Boolean).join(" · ")}
+        icon={FolderOpen}
+        iconClassName="text-violet-400"
+      >
         <CollectionActions collection={collection} />
-      </div>
-      <ItemList items={items} emptyMessage="No items in this collection yet." />
+      </PageHeader>
+      <ItemList
+        items={items}
+        emptyTitle="No items in this collection yet"
+        emptyDescription="Items you add to this collection will show up here."
+        emptyIcon={FolderOpen}
+        emptyIconClassName="text-violet-400"
+      />
       <Pagination page={page} totalPages={totalPages} basePath={basePath} />
     </>
   );

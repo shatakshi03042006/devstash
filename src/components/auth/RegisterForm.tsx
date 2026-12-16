@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { FormField } from "@/components/auth/FormField";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/Notice";
 import { registerSchema } from "@/lib/auth-schemas";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
@@ -74,9 +75,9 @@ export function RegisterForm() {
         autoComplete="new-password"
       />
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice variant="error">
           {error}
-        </p>
+        </Notice>
       )}
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Creating account..." : "Create account"}

@@ -8,9 +8,9 @@ interface AuthCardProps {
 
 export function AuthCard({ title, description, children }: AuthCardProps) {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-sm shadow-xl shadow-black/30">
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="text-xl font-bold tracking-tight">
           <h1>{title}</h1>
         </CardTitle>
         <CardDescription>{description}</CardDescription>

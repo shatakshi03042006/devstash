@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Notice } from "@/components/shared/Notice";
 import { getDefaultLanguage } from "@/lib/code-language";
 import type { ItemDetail } from "@/lib/db/items";
 import { CREATABLE_TYPE_KEYS, type CreatableTypeKey } from "@/lib/item-schemas";
@@ -185,9 +186,9 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
       </div>
 
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice variant="error">
           {state.error}
-        </p>
+        </Notice>
       )}
 
       <DialogFooter>

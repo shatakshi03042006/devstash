@@ -9,6 +9,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Notice } from "@/components/shared/Notice";
 
 export function NewCollectionForm({ onCreated }: { onCreated: () => void }) {
   const [state, action, pending] = useActionState(createCollection, {});
@@ -43,9 +44,9 @@ export function NewCollectionForm({ onCreated }: { onCreated: () => void }) {
       </div>
 
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Notice variant="error">
           {state.error}
-        </p>
+        </Notice>
       )}
 
       <DialogFooter>
