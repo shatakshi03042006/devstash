@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
+import { Check, Loader2, Sparkles, X } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { generateDescription } from "@/actions/ai";
+import { generateAutoTags, generateDescription } from "@/actions/ai";
 import { createItem, updateItem } from "@/actions/items";
 import { CodeEditor } from "@/components/items/CodeEditor";
 import { LanguageSelect } from "@/components/items/LanguageSelect";
@@ -24,7 +24,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Notice } from "@/components/shared/Notice";
 import { getDefaultLanguage } from "@/lib/code-language";
 import type { ItemDetail } from "@/lib/db/items";
-import { CREATABLE_TYPE_KEYS, type CreatableTypeKey } from "@/lib/item-schemas";
+import { splitTags } from "@/lib/ai/tags";
+import { CREATABLE_TYPE_KEYS, MAX_TAGS, type CreatableTypeKey } from "@/lib/item-schemas";
 
 const TYPE_OPTIONS = CREATABLE_TYPE_KEYS.map((key) => ({
   value: key,
@@ -37,11 +38,13 @@ interface ItemFormProps {
   defaultType?: CreatableTypeKey;
   // When given, the form edits this item and its type can't change.
   item?: ItemDetail;
+  // Shows the AI Suggest Tags button. Free users don't see it, and the server checks Pro anyway.
+  canUseAi?: boolean;
   onSaved: () => void;
 }
 
 // Creates a new item, or edits `item` when one is given.
-export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormProps) {
+export function ItemForm({ defaultType = "snippet", item, canUseAi = false, onSaved }: ItemFormProps) {
   const editing = Boolean(item);
   const [type, setType] = useState<CreatableTypeKey>((item?.typeKey as CreatableTypeKey) ?? defaultType);
   const [state, action, pending] = useActionState(item ? updateItem.bind(null, item.id) : createItem, {});
@@ -53,6 +56,9 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
   const [url, setUrl] = useState(item?.url ?? "");
   const [tags, setTags] = useState(item?.tags.join(", ") ?? "");
   const [generating, startGenerating] = useTransition();
+  const [suggesting, startSuggesting] = useTransition();
+  // Tags the AI proposed that the user hasn't accepted or rejected yet.
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   // Until one is picked, the type decides: shell for commands, plain text for snippets.
   const [pickedLanguage, setLanguage] = useState<string | null>(item?.language ?? null);
   const isCode = HAS_LANGUAGE.includes(type);
@@ -74,6 +80,39 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
       }
       setDescription(result.description ?? "");
     });
+  }
+
+  function handleSuggestTags() {
+    startSuggesting(async () => {
+      const result = await generateAutoTags({
+        type,
+        title,
+        content: type === "link" ? "" : content,
+        language: isCode ? language : "",
+        url: type === "link" ? url : "",
+        tags,
+      });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      setSuggestions(result.tags ?? []);
+    });
+  }
+
+  function acceptTag(tag: string) {
+    const current = splitTags(tags);
+    setSuggestions((list) => list.filter((value) => value !== tag));
+    if (current.includes(tag)) return;
+    if (current.length >= MAX_TAGS) {
+      toast.error(`Use at most ${MAX_TAGS} tags.`);
+      return;
+    }
+    setTags([...current, tag].join(", "));
+  }
+
+  function rejectTag(tag: string) {
+    setSuggestions((list) => list.filter((value) => value !== tag));
   }
 
   useEffect(() => {
@@ -174,7 +213,21 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="tags">Tags</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="tags">Tags</Label>
+          {canUseAi && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={suggesting || !(title.trim() || (type === "link" ? url.trim() : content.trim()))}
+              onClick={handleSuggestTags}
+            >
+              {suggesting ? <Loader2 className="animate-spin" /> : <Sparkles />}
+              Suggest tags
+            </Button>
+          )}
+        </div>
         <Input
           id="tags"
           name="tags"
@@ -183,6 +236,34 @@ export function ItemForm({ defaultType = "snippet", item, onSaved }: ItemFormPro
           value={tags}
           onChange={(event) => setTags(event.target.value)}
         />
+        {suggestions.length > 0 && (
+          <ul aria-label="Suggested tags" className="flex flex-wrap gap-2">
+            {suggestions.map((tag) => (
+              <li
+                key={tag}
+                className="flex items-center gap-0.5 rounded-full border border-blue-500/30 bg-blue-500/10 py-0.5 pr-1 pl-2.5 text-xs text-blue-300"
+              >
+                {tag}
+                <button
+                  type="button"
+                  aria-label={`Accept tag ${tag}`}
+                  onClick={() => acceptTag(tag)}
+                  className="grid size-5 cursor-pointer place-items-center rounded-full hover:bg-emerald-500/20 hover:text-emerald-400"
+                >
+                  <Check className="size-3" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Reject tag ${tag}`}
+                  onClick={() => rejectTag(tag)}
+                  className="grid size-5 cursor-pointer place-items-center rounded-full hover:bg-destructive/20 hover:text-destructive"
+                >
+                  <X className="size-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {state.error && (

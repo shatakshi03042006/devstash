@@ -125,7 +125,7 @@ export function ItemDrawer({ id, title, typeKey }: ItemDrawerProps) {
           )}
           {!item && !error && <p className="text-muted-foreground">Loading...</p>}
           {item && editing && (
-            <ItemForm key={item.id} item={item} onSaved={handleSaved} />
+            <ItemForm key={item.id} item={item} canUseAi={isPro} onSaved={handleSaved} />
           )}
           {item && !editing && (
             <div className="flex flex-col gap-4">

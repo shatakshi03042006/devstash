@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { GlobalSearch } from "@/components/dashboard/GlobalSearch";
 import { NewCollectionButton } from "@/components/collections/NewCollectionButton";
+import { NewItemControl } from "@/components/items/NewItemControl";
 import { NewItemButton } from "@/components/items/NewItemButton";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -26,7 +27,9 @@ export function TopBar() {
         </Suspense>
         <div className="flex shrink-0 items-center gap-2">
           <NewCollectionButton />
-          <NewItemButton />
+          <Suspense fallback={<NewItemButton />}>
+            <NewItemControl />
+          </Suspense>
         </div>
       </div>
     </header>

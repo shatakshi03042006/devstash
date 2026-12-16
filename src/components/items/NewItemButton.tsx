@@ -14,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function NewItemButton() {
+export function NewItemButton({ canUseAi = false }: { canUseAi?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
@@ -29,7 +29,7 @@ export function NewItemButton() {
           <DialogTitle>New item</DialogTitle>
           <DialogDescription>Save a snippet, prompt, command, note or link.</DialogDescription>
         </DialogHeader>
-        <ItemForm onSaved={close} />
+        <ItemForm canUseAi={canUseAi} onSaved={close} />
       </DialogContent>
     </Dialog>
   );
