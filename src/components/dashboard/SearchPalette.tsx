@@ -4,6 +4,7 @@ import { FolderOpen, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ItemDrawer } from "@/components/items/ItemDrawer";
 import {
   CommandDialog,
   Command,
@@ -25,6 +26,7 @@ interface SearchPaletteProps {
 export function SearchPalette({ items, collections }: SearchPaletteProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<SearchItem | null>(null);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -78,7 +80,10 @@ export function SearchPalette({ items, collections }: SearchPaletteProps) {
                       // The id keeps values unique when titles repeat.
                       value={`${item.title} ${item.id}`}
                       keywords={[item.typeKey, item.preview]}
-                      onSelect={() => go(`/items/${item.typeKey}s`)}
+                      onSelect={() => {
+                        setOpen(false);
+                        setSelected(item);
+                      }}
                     >
                       <Icon className={cn("size-4", text)} />
                       <span className="shrink-0">{item.title}</span>
@@ -103,7 +108,8 @@ export function SearchPalette({ items, collections }: SearchPaletteProps) {
                     <FolderOpen className="text-muted-foreground" />
                     <span className="truncate">{collection.name}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                      {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
+                      {collection.itemCount}{" "}
+                      {collection.itemCount === 1 ? "item" : "items"}
                     </span>
                   </CommandItem>
                 ))}
@@ -112,6 +118,17 @@ export function SearchPalette({ items, collections }: SearchPaletteProps) {
           </CommandList>
         </Command>
       </CommandDialog>
+
+      {selected && (
+        <ItemDrawer
+          key={selected.id}
+          id={selected.id}
+          title={selected.title}
+          typeKey={selected.typeKey}
+          standalone
+          onClose={() => setSelected(null)}
+        />
+      )}
     </>
   );
 }

@@ -1,14 +1,16 @@
 import { FolderOpen, Star } from "lucide-react";
-import Link from "next/link";
 
+import { SidebarLink } from "@/components/dashboard/SidebarLink";
 import { SidebarSection } from "@/components/dashboard/SidebarSection";
 import {
   SidebarMenu,
   SidebarMenuBadge,
-  SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { getSidebarCollections, type DashboardCollection } from "@/lib/db/collections";
+import {
+  getSidebarCollections,
+  type DashboardCollection,
+} from "@/lib/db/collections";
 import { getTypeStyleByKey } from "@/lib/item-types";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,9 @@ interface CollectionListProps {
 function TypeDot({ typeKey }: { typeKey: string }) {
   return (
     <span className="flex size-4 shrink-0 items-center justify-center">
-      <span className={cn("size-2.5 rounded-full", getTypeStyleByKey(typeKey).dot)} />
+      <span
+        className={cn("size-2.5 rounded-full", getTypeStyleByKey(typeKey).dot)}
+      />
     </span>
   );
 }
@@ -30,21 +34,26 @@ function CollectionList({ label, list }: CollectionListProps) {
 
   return (
     <>
-      <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground uppercase">{label}</p>
+      <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground uppercase">
+        {label}
+      </p>
       <SidebarMenu>
         {list.map((collection) => (
           <SidebarMenuItem key={collection.id}>
-            <SidebarMenuButton render={<Link href={`/collections/${collection.id}`} />}>
+            <SidebarLink href={`/collections/${collection.id}`}>
               {collection.isFavorite ? (
                 <FolderOpen className="text-muted-foreground" />
               ) : (
                 <TypeDot typeKey={collection.typeKeys[0] ?? "file"} />
               )}
               <span>{collection.name}</span>
-            </SidebarMenuButton>
+            </SidebarLink>
             <SidebarMenuBadge>
               {collection.isFavorite ? (
-                <Star aria-label="Favorite" className="size-4 fill-yellow-500 text-yellow-500" />
+                <Star
+                  aria-label="Favorite"
+                  className="size-4 fill-yellow-500 text-yellow-500"
+                />
               ) : (
                 collection.itemCount
               )}
@@ -65,12 +74,9 @@ export async function SidebarCollections() {
       <CollectionList label="Recent" list={recent} />
       <SidebarMenu className="pt-2">
         <SidebarMenuItem>
-          <SidebarMenuButton
-            className="text-muted-foreground"
-            render={<Link href="/collections" />}
-          >
+          <SidebarLink href="/collections" className="text-muted-foreground">
             <span>View all collections</span>
-          </SidebarMenuButton>
+          </SidebarLink>
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarSection>

@@ -1,11 +1,9 @@
-import Link from "next/link";
-
+import { SidebarLink } from "@/components/dashboard/SidebarLink";
 import { SidebarSection } from "@/components/dashboard/SidebarSection";
 import { Badge } from "@/components/ui/badge";
 import {
   SidebarMenu,
   SidebarMenuBadge,
-  SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { getSystemItemTypes } from "@/lib/db/items";
@@ -23,15 +21,18 @@ export async function SidebarTypes() {
           const { icon: Icon, text } = getTypeStyleByKey(type.key);
           return (
             <SidebarMenuItem key={type.id}>
-              <SidebarMenuButton render={<Link href={`/items/${type.key}s`} />}>
+              <SidebarLink href={`/items/${type.key}s`}>
                 <Icon className={text} />
                 <span className="capitalize">{type.name}s</span>
                 {PRO_TYPE_KEYS.includes(type.key) && (
-                  <Badge variant="outline" className="h-4 px-1.5 text-[10px] text-muted-foreground">
+                  <Badge
+                    variant="outline"
+                    className="h-4 px-1.5 text-[10px] text-muted-foreground"
+                  >
                     PRO
                   </Badge>
                 )}
-              </SidebarMenuButton>
+              </SidebarLink>
               <SidebarMenuBadge>{type.itemCount}</SidebarMenuBadge>
             </SidebarMenuItem>
           );

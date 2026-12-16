@@ -27,7 +27,7 @@ async function findItems(
 
   const items = await prisma.item.findMany({
     where: { ...where, userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip,
     take,
     select: {
@@ -38,7 +38,10 @@ async function findItems(
       isPinned: true,
       createdAt: true,
       itemType: { select: { key: true } },
-      tags: { select: { tag: { select: { name: true } } }, orderBy: { tag: { name: "asc" } } },
+      tags: {
+        select: { tag: { select: { name: true } } },
+        orderBy: { tag: { name: "asc" } },
+      },
     },
   });
 
@@ -62,11 +65,19 @@ async function findItemsPage(
   const userId = await getUserId();
 
   const [items, total] = await Promise.all([
-    findItems(where, { skip: (page - 1) * ITEMS_PER_PAGE, take: ITEMS_PER_PAGE }),
+    findItems(where, {
+      skip: (page - 1) * ITEMS_PER_PAGE,
+      take: ITEMS_PER_PAGE,
+    }),
     prisma.item.count({ where: { ...where, userId } }),
   ]);
 
-  return { items, total, page, totalPages: getTotalPages(total, ITEMS_PER_PAGE) };
+  return {
+    items,
+    total,
+    page,
+    totalPages: getTotalPages(total, ITEMS_PER_PAGE),
+  };
 }
 
 export function getItemsByType(typeKey: string, page = 1) {
@@ -112,6 +123,17 @@ export async function getSystemItemTypes() {
     .sort((a, b) => compareTypeKeys(a.key, b.key));
 }
 
+// Two requests creating the same new tag at once make one of them hit the unique index.
+// The tag exists by then, so a second attempt just connects to it.
+async function retryOnUniqueConflict<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if ((error as { code?: string } | null)?.code === "P2002") return run();
+    throw error;
+  }
+}
+
 export interface NewItemData {
   typeKey: string;
   title: string;
@@ -132,26 +154,31 @@ export async function createItem(data: NewItemData) {
   });
   if (!itemType) return null;
 
-  return prisma.item.create({
-    data: {
-      userId,
-      itemTypeId: itemType.id,
-      title: data.title,
-      description: data.description,
-      content: data.content,
-      language: data.language,
-      url: data.url,
-      contentKind: data.url ? "URL" : "TEXT",
-      tags: {
-        create: data.tags.map((name) => ({
-          tag: {
-            connectOrCreate: { where: { userId_name: { userId, name } }, create: { userId, name } },
-          },
-        })),
+  return retryOnUniqueConflict(() =>
+    prisma.item.create({
+      data: {
+        userId,
+        itemTypeId: itemType.id,
+        title: data.title,
+        description: data.description,
+        content: data.content,
+        language: data.language,
+        url: data.url,
+        contentKind: data.url ? "URL" : "TEXT",
+        tags: {
+          create: data.tags.map((name) => ({
+            tag: {
+              connectOrCreate: {
+                where: { userId_name: { userId, name } },
+                create: { userId, name },
+              },
+            },
+          })),
+        },
       },
-    },
-    select: { id: true },
-  });
+      select: { id: true },
+    }),
+  );
 }
 
 // Returns false when the item doesn't exist or belongs to someone else.
@@ -195,13 +222,20 @@ export async function getItemById(id: string): Promise<ItemDetail | null> {
       isPinned: true,
       createdAt: true,
       itemType: { select: { key: true } },
-      tags: { select: { tag: { select: { name: true } } }, orderBy: { tag: { name: "asc" } } },
+      tags: {
+        select: { tag: { select: { name: true } } },
+        orderBy: { tag: { name: "asc" } },
+      },
     },
   });
   if (!item) return null;
 
   const { itemType, tags, ...rest } = item;
-  return { ...rest, typeKey: itemType.key, tags: tags.map(({ tag }) => tag.name) };
+  return {
+    ...rest,
+    typeKey: itemType.key,
+    tags: tags.map(({ tag }) => tag.name),
+  };
 }
 
 export type UpdateItemData = Omit<NewItemData, "typeKey">;
@@ -211,26 +245,34 @@ export type UpdateItemData = Omit<NewItemData, "typeKey">;
 export async function updateItem(id: string, data: UpdateItemData) {
   const userId = await getUserId();
 
-  const existing = await prisma.item.findFirst({ where: { id, userId }, select: { id: true } });
+  const existing = await prisma.item.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
   if (!existing) return false;
 
-  await prisma.item.update({
-    where: { id },
-    data: {
-      title: data.title,
-      description: data.description ?? null,
-      content: data.content ?? null,
-      language: data.language ?? null,
-      url: data.url ?? null,
-      tags: {
-        deleteMany: {},
-        create: data.tags.map((name) => ({
-          tag: {
-            connectOrCreate: { where: { userId_name: { userId, name } }, create: { userId, name } },
-          },
-        })),
+  await retryOnUniqueConflict(() =>
+    prisma.item.update({
+      where: { id },
+      data: {
+        title: data.title,
+        description: data.description ?? null,
+        content: data.content ?? null,
+        language: data.language ?? null,
+        url: data.url ?? null,
+        tags: {
+          deleteMany: {},
+          create: data.tags.map((name) => ({
+            tag: {
+              connectOrCreate: {
+                where: { userId_name: { userId, name } },
+                create: { userId, name },
+              },
+            },
+          })),
+        },
       },
-    },
-  });
+    }),
+  );
   return true;
 }

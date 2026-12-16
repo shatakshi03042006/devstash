@@ -4,7 +4,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { registerSchema } from "@/lib/auth-schemas";
 import { isEmailVerificationEnabled } from "@/lib/email-verification-flag";
 import { prisma } from "@/lib/prisma";
-import { getClientIp, rateLimit, retryAfterSeconds, tooManyAttemptsMessage } from "@/lib/rate-limit";
+import {
+  getClientIp,
+  rateLimit,
+  retryAfterSeconds,
+  tooManyAttemptsMessage,
+} from "@/lib/rate-limit";
 import { sendVerification } from "@/lib/verification";
 
 function failure(error: string, status: number) {
@@ -27,7 +32,10 @@ export async function POST(request: Request) {
   if (!limit.success) {
     return Response.json(
       { success: false, error: tooManyAttemptsMessage(limit.reset) },
-      { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limit.reset)) } },
+      {
+        status: 429,
+        headers: { "Retry-After": String(retryAfterSeconds(limit.reset)) },
+      },
     );
   }
 
@@ -38,28 +46,51 @@ export async function POST(request: Request) {
   const { name, email, password } = parsed.data;
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (existing) return failure("A user with this email already exists", 409);
-
-    const verificationRequired = isEmailVerificationEnabled();
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        passwordHash: await hash(password, 12),
-        // Saved as verified when the check is off, so turning it on later locks nobody out.
-        emailVerified: verificationRequired ? null : new Date(),
-      },
-      select: { id: true, name: true, email: true },
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, emailVerified: true },
     });
 
-    const emailSent = verificationRequired && (await trySendVerification(email));
+    const verificationRequired = isEmailVerificationEnabled();
+    const passwordHash = await hash(password, 12);
+    const select = { id: true, name: true, email: true } as const;
+
+    let user;
+    if (existing && (existing.emailVerified || !verificationRequired)) {
+      return failure("A user with this email already exists", 409);
+    } else if (existing) {
+      // Nobody has proven they own this address yet, so the person registering now replaces
+      // the earlier attempt. Otherwise someone could claim an address with a password of
+      // their choosing and keep it after the real owner verifies it.
+      user = await prisma.user.update({
+        where: { id: existing.id },
+        data: { name, passwordHash },
+        select,
+      });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          name,
+          email,
+          passwordHash,
+          // Saved as verified when the check is off, so turning it on later locks nobody out.
+          emailVerified: verificationRequired ? null : new Date(),
+        },
+        select,
+      });
+    }
+
+    const emailSent =
+      verificationRequired && (await trySendVerification(email));
     const data = { ...user, verificationRequired, emailSent };
 
     return Response.json({ success: true, data }, { status: 201 });
   } catch (error) {
     // Another request registered the same email after the check above.
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
       return failure("A user with this email already exists", 409);
     }
 

@@ -2,7 +2,10 @@ import { connection } from "next/server";
 
 import { Prisma } from "@/generated/prisma/client";
 import { getUserId } from "@/lib/db/current-user";
-import { COLLECTIONS_PER_PAGE, DASHBOARD_COLLECTIONS_LIMIT } from "@/lib/constants";
+import {
+  COLLECTIONS_PER_PAGE,
+  DASHBOARD_COLLECTIONS_LIMIT,
+} from "@/lib/constants";
 import { getTotalPages, type PageResult } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 
@@ -40,7 +43,7 @@ async function findCollections(
 
   const collections = await prisma.collection.findMany({
     where: { ...where, userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip,
     take,
     select: {
@@ -49,7 +52,9 @@ async function findCollections(
       description: true,
       isFavorite: true,
       defaultType: { select: { key: true } },
-      items: { select: { item: { select: { itemType: { select: { key: true } } } } } },
+      items: {
+        select: { item: { select: { itemType: { select: { key: true } } } } },
+      },
     },
   });
 
@@ -68,16 +73,26 @@ export function getAllCollections() {
   return findCollections({});
 }
 
-export async function getCollectionsPage(page = 1): Promise<PageResult<DashboardCollection>> {
+export async function getCollectionsPage(
+  page = 1,
+): Promise<PageResult<DashboardCollection>> {
   await connection();
   const userId = await getUserId();
 
   const [items, total] = await Promise.all([
-    findCollections({}, { skip: (page - 1) * COLLECTIONS_PER_PAGE, take: COLLECTIONS_PER_PAGE }),
+    findCollections(
+      {},
+      { skip: (page - 1) * COLLECTIONS_PER_PAGE, take: COLLECTIONS_PER_PAGE },
+    ),
     prisma.collection.count({ where: { userId } }),
   ]);
 
-  return { items, total, page, totalPages: getTotalPages(total, COLLECTIONS_PER_PAGE) };
+  return {
+    items,
+    total,
+    page,
+    totalPages: getTotalPages(total, COLLECTIONS_PER_PAGE),
+  };
 }
 
 export interface CollectionDetails {
@@ -88,7 +103,9 @@ export interface CollectionDetails {
 }
 
 // Returns null when the collection doesn't exist or belongs to someone else.
-export async function getCollectionById(id: string): Promise<CollectionDetails | null> {
+export async function getCollectionById(
+  id: string,
+): Promise<CollectionDetails | null> {
   await connection();
   const userId = await getUserId();
 
@@ -138,7 +155,11 @@ export async function createCollection(data: NewCollectionData) {
       select: { id: true },
     });
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    )
+      return null;
     throw error;
   }
 }
@@ -163,7 +184,10 @@ export async function updateCollection(
     });
     return count > 0 ? "updated" : "not-found";
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
       return "duplicate";
     }
     throw error;
@@ -175,6 +199,8 @@ export async function deleteCollection(id: string) {
   const userId = await getUserId();
 
   // Only the item links are removed (by cascade); the items themselves stay.
-  const { count } = await prisma.collection.deleteMany({ where: { id, userId } });
+  const { count } = await prisma.collection.deleteMany({
+    where: { id, userId },
+  });
   return count > 0;
 }

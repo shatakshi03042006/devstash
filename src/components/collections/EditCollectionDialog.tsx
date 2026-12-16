@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { updateCollection } from "@/actions/collections";
@@ -33,11 +33,17 @@ function EditCollectionForm({
 }) {
   const [state, action, pending] = useActionState(updateCollection, {});
 
+  // A ref, so a new onSaved on every render can't run the effect again for the same result.
+  const onSavedRef = useRef(onSaved);
+  useEffect(() => {
+    onSavedRef.current = onSaved;
+  });
+
   useEffect(() => {
     if (!state.success) return;
     toast.success("Collection updated");
-    onSaved();
-  }, [state, onSaved]);
+    onSavedRef.current();
+  }, [state]);
 
   useEffect(() => {
     if (state.error) toast.error(state.error);
@@ -60,7 +66,9 @@ function EditCollectionForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`collection-description-${collection.id}`}>Description</Label>
+        <Label htmlFor={`collection-description-${collection.id}`}>
+          Description
+        </Label>
         <Textarea
           id={`collection-description-${collection.id}`}
           name="description"
@@ -70,11 +78,7 @@ function EditCollectionForm({
         />
       </div>
 
-      {state.error && (
-        <Notice variant="error">
-          {state.error}
-        </Notice>
-      )}
+      {state.error && <Notice variant="error">{state.error}</Notice>}
 
       <DialogFooter>
         <Button type="submit" disabled={pending}>
@@ -85,7 +89,11 @@ function EditCollectionForm({
   );
 }
 
-export function EditCollectionDialog({ collection, open, onOpenChange }: EditCollectionDialogProps) {
+export function EditCollectionDialog({
+  collection,
+  open,
+  onOpenChange,
+}: EditCollectionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto sm:max-w-lg">
@@ -93,7 +101,10 @@ export function EditCollectionDialog({ collection, open, onOpenChange }: EditCol
           <DialogTitle>Edit collection</DialogTitle>
           <DialogDescription>Change the name or description.</DialogDescription>
         </DialogHeader>
-        <EditCollectionForm collection={collection} onSaved={() => onOpenChange(false)} />
+        <EditCollectionForm
+          collection={collection}
+          onSaved={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );

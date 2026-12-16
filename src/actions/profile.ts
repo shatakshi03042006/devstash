@@ -7,6 +7,7 @@ import { changePasswordSchema } from "@/lib/auth-schemas";
 import { getUserId } from "@/lib/db/current-user";
 import { DEMO_USER_EMAIL } from "@/lib/db/demo-user";
 import { prisma } from "@/lib/prisma";
+import { rateLimit, tooManyAttemptsMessage } from "@/lib/rate-limit";
 import { PASSWORD_RESET_PREFIX } from "@/lib/tokens";
 
 export interface ChangePasswordState {
@@ -26,6 +27,9 @@ export async function changePassword(
 
   const parsed = changePasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const limit = await rateLimit("changePassword", userId);
+  if (!limit.success) return { error: tooManyAttemptsMessage(limit.reset) };
 
   try {
     const user = await prisma.user.findUnique({
@@ -60,11 +64,14 @@ export async function deleteAccount(): Promise<DeleteAccountState> {
       select: { email: true },
     });
     // The sample data and the maintenance scripts depend on this account.
-    if (user.email === DEMO_USER_EMAIL) return { error: "The demo account can't be deleted." };
+    if (user.email === DEMO_USER_EMAIL)
+      return { error: "The demo account can't be deleted." };
 
     await prisma.$transaction([
       prisma.verificationToken.deleteMany({
-        where: { identifier: { in: [user.email, PASSWORD_RESET_PREFIX + user.email] } },
+        where: {
+          identifier: { in: [user.email, PASSWORD_RESET_PREFIX + user.email] },
+        },
       }),
       // Items go first because they reference the user's custom item types.
       prisma.item.deleteMany({ where: { userId } }),
