@@ -40,6 +40,7 @@ export function splitTags(value: string) {
 }
 
 // Builds the user message: only fields with a value, with the content truncated.
+// OpenAI's json_object mode needs the word "JSON" in the input itself, so the last line says it.
 export function buildTagPrompt(input: TagInput) {
   const lines = [`Type: ${input.type}`];
   if (input.title) lines.push(`Title: ${input.title}`);
@@ -52,6 +53,7 @@ export function buildTagPrompt(input: TagInput) {
   if (input.content) {
     lines.push(`Content:\n<item>\n${input.content.slice(0, MAX_TAG_CONTENT_CHARS)}\n</item>`);
   }
+  lines.push('Reply in JSON: {"tags": ["..."]}');
   return lines.join("\n");
 }
 

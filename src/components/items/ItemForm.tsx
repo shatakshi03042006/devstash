@@ -64,7 +64,15 @@ export function ItemForm({ defaultType = "snippet", item, canUseAi = false, onSa
   const isCode = HAS_LANGUAGE.includes(type);
   const language = pickedLanguage ?? getDefaultLanguage(type);
 
+  // The AI buttons need something to work from: a title, or the content (the URL for links).
+  const hasSource = Boolean(title.trim() || (type === "link" ? url.trim() : content.trim()));
+  const NEEDS_SOURCE = "Add a title or some content first.";
+
   function handleGenerate() {
+    if (!hasSource) {
+      toast.error(NEEDS_SOURCE);
+      return;
+    }
     startGenerating(async () => {
       const result = await generateDescription({
         type,
@@ -83,6 +91,10 @@ export function ItemForm({ defaultType = "snippet", item, canUseAi = false, onSa
   }
 
   function handleSuggestTags() {
+    if (!hasSource) {
+      toast.error(NEEDS_SOURCE);
+      return;
+    }
     startSuggesting(async () => {
       const result = await generateAutoTags({
         type,
@@ -167,7 +179,7 @@ export function ItemForm({ defaultType = "snippet", item, canUseAi = false, onSa
             size="icon-sm"
             aria-label="Generate description with AI"
             title="Generate description with AI"
-            disabled={generating || !(title.trim() || (type === "link" ? url.trim() : content.trim()))}
+            disabled={generating}
             onClick={handleGenerate}
           >
             {generating ? <Loader2 className="animate-spin" /> : <Sparkles />}
@@ -220,7 +232,7 @@ export function ItemForm({ defaultType = "snippet", item, canUseAi = false, onSa
               type="button"
               variant="ghost"
               size="sm"
-              disabled={suggesting || !(title.trim() || (type === "link" ? url.trim() : content.trim()))}
+              disabled={suggesting}
               onClick={handleSuggestTags}
             >
               {suggesting ? <Loader2 className="animate-spin" /> : <Sparkles />}

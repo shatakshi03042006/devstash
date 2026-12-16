@@ -26,7 +26,13 @@ describe("descriptionInputSchema", () => {
 
 describe("buildDescriptionPrompt", () => {
   it("includes only the fields that have values", () => {
-    expect(buildDescriptionPrompt(parse({ title: "Hook" }))).toBe("Type: snippet\nTitle: Hook");
+    expect(buildDescriptionPrompt(parse({ title: "Hook" }))).toBe(
+      'Type: snippet\nTitle: Hook\nReply in JSON: {"description": "..."}',
+    );
+  });
+
+  it("always mentions JSON, which json_object mode requires in the input", () => {
+    expect(buildDescriptionPrompt(parse({ content: "x" }))).toContain("JSON");
   });
 
   it("truncates the content", () => {

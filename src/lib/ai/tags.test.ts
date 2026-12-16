@@ -29,7 +29,11 @@ describe("splitTags", () => {
 
 describe("buildTagPrompt", () => {
   it("includes only the fields that have values", () => {
-    expect(buildTagPrompt(parse({ title: "Hook" }))).toBe("Type: snippet\nTitle: Hook");
+    expect(buildTagPrompt(parse({ title: "Hook" }))).toBe('Type: snippet\nTitle: Hook\nReply in JSON: {"tags": ["..."]}');
+  });
+
+  it("always mentions JSON, which json_object mode requires in the input", () => {
+    expect(buildTagPrompt(parse({ content: "x" }))).toContain("JSON");
   });
 
   it("lists the tags the item already has", () => {
