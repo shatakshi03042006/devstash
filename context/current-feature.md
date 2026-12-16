@@ -54,3 +54,4 @@ Not Started
 - AI integration plan: docs/ai-integration-plan.md for Pro tagging, summaries, code explanation and prompt optimization
 - AI description generator: Sparkles button by the Description field in the New Item dialog and drawer edit form, `generateDescription` server action using the OpenAI Responses API with Pro gating from the Subscription model, 20/hour rate limit, input truncation and tests, demo user seeded as Pro
 - AI explain code: Pro-only Explain button in the item drawer code editor for snippets and commands with Code/Explain tabs and a Markdown explanation, `explainCode` server action loading the item by id, shared AI access checks in src/lib/ai/access.ts, `getItem` returns Pro status, Crown tooltip for free users
+- UI polish: indigo-tinted dark theme with a blue brand color and gradient buttons, soft backdrop glows, shared PageHeader, EmptyState and Notice components, colored stat cards, hover lift on cards, branded auth pages
