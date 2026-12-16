@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useCallback, useState } from "react";
 
-import { NewItemForm } from "@/components/items/NewItemForm";
+import { ItemForm } from "@/components/items/ItemForm";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +29,7 @@ export function NewItemButton() {
           <DialogTitle>New item</DialogTitle>
           <DialogDescription>Save a snippet, prompt, command, note or link.</DialogDescription>
         </DialogHeader>
-        <NewItemForm onCreated={close} />
+        <ItemForm onSaved={close} />
       </DialogContent>
     </Dialog>
   );

@@ -1,5 +1,6 @@
 import { Pin, Star } from "lucide-react";
 
+import { ItemDrawer } from "@/components/items/ItemDrawer";
 import { DeleteItemDialog } from "@/components/items/DeleteItemDialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,14 +19,13 @@ interface ItemCardProps {
 }
 
 export function ItemCard({ item }: ItemCardProps) {
-  const { icon: Icon, text, border } = getTypeStyleByKey(item.typeKey);
+  const { border } = getTypeStyleByKey(item.typeKey);
 
   return (
     <Card className={cn("border-l-2", border)}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Icon className={cn("size-4 shrink-0", text)} />
-          <span className="truncate">{item.title}</span>
+          <ItemDrawer id={item.id} title={item.title} typeKey={item.typeKey} />
           {item.isPinned && (
             <Pin aria-label="Pinned" className="size-3.5 shrink-0 text-muted-foreground" />
           )}

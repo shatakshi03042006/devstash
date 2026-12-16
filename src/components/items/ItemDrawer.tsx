@@ -1,0 +1,137 @@
+"use client";
+
+import { Pencil } from "lucide-react";
+import { useCallback, useState } from "react";
+
+import { getItem } from "@/actions/items";
+import { CodeEditor } from "@/components/items/CodeEditor";
+import { ItemForm } from "@/components/items/ItemForm";
+import { MarkdownEditor } from "@/components/items/MarkdownEditor";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import type { ItemDetail } from "@/lib/db/items";
+import { getTypeStyleByKey } from "@/lib/item-types";
+import { cn } from "@/lib/utils";
+
+const CODE_TYPES = ["snippet", "command"];
+
+function ItemView({ item }: { item: ItemDetail }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      {item.description && <p className="text-muted-foreground">{item.description}</p>}
+      {item.url && (
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all text-blue-500 underline underline-offset-4"
+        >
+          {item.url}
+        </a>
+      )}
+      {item.content !== null &&
+        (CODE_TYPES.includes(item.typeKey) ? (
+          <CodeEditor value={item.content} language={item.language ?? ""} />
+        ) : (
+          <MarkdownEditor value={item.content} />
+        ))}
+      {item.tags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {item.tags.map((tag) => (
+            <Badge key={tag} variant="secondary">
+              {tag}
+            </Badge>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ItemDrawerProps {
+  id: string;
+  title: string;
+  typeKey: string;
+}
+
+// The item title as a button; opens the item in a side drawer where it can be viewed and edited.
+export function ItemDrawer({ id, title, typeKey }: ItemDrawerProps) {
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [item, setItem] = useState<ItemDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const { icon: Icon, text } = getTypeStyleByKey(typeKey);
+
+  const load = useCallback(async () => {
+    const result = await getItem(id);
+    setItem(result.item ?? null);
+    setError(result.error ?? null);
+  }, [id]);
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (next) {
+      setEditing(false);
+      setItem(null);
+      setError(null);
+      void load();
+    }
+  }
+
+  const handleSaved = useCallback(() => {
+    setEditing(false);
+    void load();
+  }, [load]);
+
+  return (
+    <Sheet open={open} onOpenChange={handleOpenChange}>
+      <SheetTrigger
+        render={
+          <button
+            type="button"
+            className="flex min-w-0 cursor-pointer items-center gap-2 text-left hover:underline"
+          />
+        }
+      >
+        <Icon className={cn("size-4 shrink-0", text)} />
+        <span className="truncate">{title}</span>
+      </SheetTrigger>
+      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
+        <SheetHeader className="pr-12">
+          <SheetTitle>{item?.title ?? title}</SheetTitle>
+          <SheetDescription className="capitalize">{typeKey}</SheetDescription>
+        </SheetHeader>
+        <div className="min-w-0 p-4 pt-0">
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {!item && !error && <p className="text-muted-foreground">Loading...</p>}
+          {item && editing && (
+            <ItemForm key={item.id} item={item} onSaved={handleSaved} />
+          )}
+          {item && !editing && (
+            <div className="flex flex-col gap-4">
+              <div>
+                <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                  <Pencil data-icon="inline-start" />
+                  Edit
+                </Button>
+              </div>
+              <ItemView item={item} />
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
