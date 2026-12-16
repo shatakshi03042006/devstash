@@ -12,10 +12,20 @@ interface LinkEmail {
   footer: string;
 }
 
+// Resend's test sender can't reach other inboxes, so locally the link is printed to the
+// terminal instead and can be opened by hand. Never in production: links are credentials.
+function logLinkForDevelopment(to: string, subject: string, url: string) {
+  if (process.env.NODE_ENV === "production") return;
+  console.warn(`[dev] Email not delivered. "${subject}" for ${to}: ${url}`);
+}
+
 async function sendLinkEmail({ to, subject, intro, linkLabel, url, footer }: LinkEmail) {
   // Created here so that a missing key doesn't break the build.
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) throw new Error("RESEND_API_KEY is not set");
+  if (!apiKey) {
+    logLinkForDevelopment(to, subject, url);
+    throw new Error("RESEND_API_KEY is not set");
+  }
 
   const { error } = await new Resend(apiKey).emails.send({
     from: process.env.EMAIL_FROM || DEFAULT_FROM,
@@ -25,7 +35,10 @@ async function sendLinkEmail({ to, subject, intro, linkLabel, url, footer }: Lin
     html: `<p>${intro}</p><p><a href="${url}">${linkLabel}</a></p><p>${footer}</p>`,
   });
 
-  if (error) throw new Error(`Resend: ${error.message}`);
+  if (error) {
+    logLinkForDevelopment(to, subject, url);
+    throw new Error(`Resend: ${error.message}`);
+  }
 }
 
 export function sendVerificationEmail(to: string, url: string) {
