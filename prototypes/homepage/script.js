@@ -52,10 +52,10 @@
   const icons = Array.from(container.querySelectorAll(".chaos-icon"));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const SIZE = 48;
-  const REPEL_RADIUS = 110;
-  const REPEL_FORCE = 0.6;
-  const MAX_SPEED = 2.2;
+  const SIZE = 64;
+  const REPEL_RADIUS = 90;
+  const REPEL_FORCE = 0.2;
+  const MAX_SPEED = 1.8;
 
   const mouse = { x: -9999, y: -9999 };
   let width = container.clientWidth;
