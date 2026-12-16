@@ -6,7 +6,7 @@
   --text: #e8e8f0;
   --muted: #9393a8;
   --primary: #3b82f6;
-  --primary-2: #6366f1;
+  --primary-2: #2563eb;
 
   --snippet: #3b82f6;
   --prompt: #f59e0b;
@@ -172,7 +172,7 @@ p {
 .hero {
   padding: 140px 0 80px;
   background:
-    radial-gradient(60% 50% at 50% 0%, rgba(99, 102, 241, 0.18), transparent 70%),
+    radial-gradient(60% 50% at 50% 0%, rgba(59, 130, 246, 0.18), transparent 70%),
     var(--bg);
 }
 
@@ -189,7 +189,7 @@ p {
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, var(--snippet), var(--url), var(--image));
+  background: linear-gradient(90deg, var(--snippet), #93c5fd);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -236,7 +236,7 @@ p {
 /* Chaos */
 .chaos {
   position: relative;
-  height: 280px;
+  height: 340px;
   overflow: hidden;
   border-radius: 10px;
   background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(255, 255, 255, 0.015) 12px 24px);
@@ -248,18 +248,18 @@ p {
   left: 0;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface-2);
   color: var(--muted);
   will-change: transform;
 }
 
 .chaos-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
 }
 
 /* Arrow */
@@ -279,7 +279,6 @@ p {
   display: grid;
   grid-template-columns: 110px 1fr;
   gap: 10px;
-  height: 280px;
 }
 
 .mini-sidebar {
@@ -312,10 +311,35 @@ p {
   border-radius: 50%;
 }
 
+.mini-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mini-search {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.mini-heading {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .mini-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: 1fr;
+  grid-auto-rows: 64px;
   gap: 10px;
 }
 
@@ -340,6 +364,11 @@ p {
 /* Sections */
 .section {
   padding: 96px 0;
+}
+
+.section-light {
+  background: var(--surface-2);
+  border-block: 1px solid var(--border);
 }
 
 .section-alt {
@@ -629,7 +658,7 @@ h2 {
 /* CTA */
 .cta {
   text-align: center;
-  background: radial-gradient(50% 80% at 50% 100%, rgba(99, 102, 241, 0.2), transparent 70%);
+  background: radial-gradient(50% 80% at 50% 100%, rgba(59, 130, 246, 0.2), transparent 70%);
 }
 
 .cta p {

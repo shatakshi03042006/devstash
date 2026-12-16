@@ -1,20 +1,50 @@
-# Current Feature
+# Current Feature: Homepage
 
-<!-- Feature name and short description -->
+Replace the placeholder at `/` (`src/app/page.tsx`) with the real marketing homepage, built from the mockup in `prototypes/homepage/`.
 
 ## Status 
 
 <!-- Not Started | In Progress | Complete -->
 
-Not Started
+In Progress
 
 ## Goals 
 
-<!-- Goals and requirements -->
+- Recreate every mockup section: navigation, hero (text, chaos icons, arrow, dashboard preview), features, AI, pricing, CTA and footer
+- Match the mockup's final tweaks:
+  - Larger chaos icons that react to the cursor more gently
+  - Hero dashboard preview section labels ("Pinned", "Recent") plus a search bar
+  - Lighter background on the features section
+  - Snippet blue (`#3b82f6`) for buttons and gradient text instead of purple
+- `/` is public and stays outside the proxy matcher
+- Buttons and links go to real routes:
+  - Nav "Sign In" → `/sign-in`
+  - Nav "Get Started", hero "Get Started Free", CTA button, Free plan button, Pro plan button → `/register`
+  - Hero "See Features", nav "Features" → `#features`
+  - Nav "Pricing" → `#pricing`
+  - Footer logo → `/`
+- Footer links only to existing pages (leave out Changelog, About, Blog, Contact, Privacy, Terms)
+- Copyright year computed on the server
+- Responsive and accessible: stacked hero below 900px with arrow rotated 90°, single-column grids, `prefers-reduced-motion` respected, content visible without JavaScript
+- Page metadata (title, description) in `src/app/page.tsx`
+- Tests only for pure logic (pricing plan data, helper functions)
 
 ## Notes 
 
-<!-- Any extra notes -->
+- Tailwind v4 and shadcn/ui: use `Button` (with `render={<Link />}` for links) and `Card`; no custom stylesheet, no `tailwind.config`
+- Server components by default; `"use client"` only for:
+  - `Navbar` scroll opacity (client, or a small `ScrollOpacity` wrapper around a server-rendered nav)
+  - `ChaosField`: `requestAnimationFrame` loop, wall bounce, cursor repel; clean up frame and listeners on unmount
+  - `PricingToggle`: monthly/yearly state
+  - `FadeIn`: `IntersectionObserver` wrapper used by every section
+- Static content lives in plain data arrays in one file (e.g. `src/lib/homepage.ts`): features, plans, footer links, chaos icons
+- Reuse existing item type colors instead of repeating hex values
+- Shared pieces: `SectionHeading`, `CheckList`, `Logo`
+- Files in `src/components/homepage/`, one PascalCase component per file
+- Chaos icons are inline SVG components, not real brand logos
+- Signed-in users stay on the marketing page for now (redirect to `/dashboard` can be added separately)
+- `prototypes/homepage/` stays as the design reference and isn't served by the app
+- Spec: `context/features/homepage-spec.md`
 
 ## History 
 
